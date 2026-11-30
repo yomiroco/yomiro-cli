@@ -130,6 +130,7 @@ var publicGroups = []groupSpec{
 	{new: generated.NewEntityHistoryCmd, use: "", why: "recent-entity history and soft-delete restore"},
 	{new: generated.NewJetsonNanoCmd, use: "jetson-nano", why: "operators configure a device's camera streams (which RTSP cameras it runs, and which one runs inference) and read its status"},
 	{new: generated.NewAnnotationSystemCmd, use: "annotation", why: "operators label training projects (photos, boxes) and push them to devices"},
+	{new: generated.NewServiceAccountsCmd, use: "service-account", why: "admins manage org-owned identities whose keys outlive the person who set up an integration"},
 }
 
 // resolveCredentials chooses the API URL and bearer token for the next

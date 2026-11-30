@@ -3414,6 +3414,22 @@ type ScopeFilter struct {
 	LocationIds *[]openapi_types.UUID `json:"location_ids,omitempty"`
 }
 
+// ServiceAccountCreate defines model for ServiceAccountCreate.
+type ServiceAccountCreate struct {
+	Name string `json:"name"`
+}
+
+// ServiceAccountPublic defines model for ServiceAccountPublic.
+type ServiceAccountPublic struct {
+	CreatedAt string             `json:"created_at"`
+	Id        openapi_types.UUID `json:"id"`
+	IsActive  bool               `json:"is_active"`
+
+	// KeyCount Keys that are not revoked
+	KeyCount int    `json:"key_count"`
+	Name     string `json:"name"`
+}
+
 // SilenceMatcher defines model for SilenceMatcher.
 type SilenceMatcher string
 
@@ -3735,15 +3751,15 @@ type UserCreate struct {
 // UserPublic Public schema for user responses.
 type UserPublic struct {
 	// AuthProvider Authentication provider: local, auth0
-	AuthProvider      *string             `json:"auth_provider,omitempty"`
-	Email             openapi_types.Email `json:"email"`
-	FullName          *string             `json:"full_name,omitempty"`
-	Id                openapi_types.UUID  `json:"id"`
-	IsActive          *bool               `json:"is_active,omitempty"`
-	IsSuperuser       *bool               `json:"is_superuser,omitempty"`
-	LastLoginAt       *string             `json:"last_login_at,omitempty"`
-	OauthProvider     *string             `json:"oauth_provider,omitempty"`
-	ProfilePictureUrl *string             `json:"profile_picture_url,omitempty"`
+	AuthProvider      *string            `json:"auth_provider,omitempty"`
+	Email             string             `json:"email"`
+	FullName          *string            `json:"full_name,omitempty"`
+	Id                openapi_types.UUID `json:"id"`
+	IsActive          *bool              `json:"is_active,omitempty"`
+	IsSuperuser       *bool              `json:"is_superuser,omitempty"`
+	LastLoginAt       *string            `json:"last_login_at,omitempty"`
+	OauthProvider     *string            `json:"oauth_provider,omitempty"`
+	ProfilePictureUrl *string            `json:"profile_picture_url,omitempty"`
 
 	// Role User role in tenant
 	Role                       *string            `json:"role,omitempty"`
@@ -5088,6 +5104,36 @@ type RefSheetsActivateRefSheetVersionParams struct {
 	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
 }
 
+// ServiceAccountsListServiceAccountsParams defines parameters for ServiceAccountsListServiceAccounts.
+type ServiceAccountsListServiceAccountsParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
+// ServiceAccountsCreateServiceAccountParams defines parameters for ServiceAccountsCreateServiceAccount.
+type ServiceAccountsCreateServiceAccountParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
+// ServiceAccountsDeleteServiceAccountParams defines parameters for ServiceAccountsDeleteServiceAccount.
+type ServiceAccountsDeleteServiceAccountParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
+// ServiceAccountsListServiceAccountKeysParams defines parameters for ServiceAccountsListServiceAccountKeys.
+type ServiceAccountsListServiceAccountKeysParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
+// ServiceAccountsCreateServiceAccountKeyParams defines parameters for ServiceAccountsCreateServiceAccountKey.
+type ServiceAccountsCreateServiceAccountKeyParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
+// ServiceAccountsRevokeServiceAccountKeyParams defines parameters for ServiceAccountsRevokeServiceAccountKey.
+type ServiceAccountsRevokeServiceAccountKeyParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
 // TeamsListTeamsParams defines parameters for TeamsListTeams.
 type TeamsListTeamsParams struct {
 	Skip        *int    `form:"skip,omitempty" json:"skip,omitempty"`
@@ -5421,6 +5467,12 @@ type RefSheetsUpdateRefSheetJSONRequestBody = ReferenceSheetUpdate
 
 // RefSheetsCreateRefSheetVersionMultipartRequestBody defines body for RefSheetsCreateRefSheetVersion for multipart/form-data ContentType.
 type RefSheetsCreateRefSheetVersionMultipartRequestBody = BodyRefSheetsCreateRefSheetVersion
+
+// ServiceAccountsCreateServiceAccountJSONRequestBody defines body for ServiceAccountsCreateServiceAccount for application/json ContentType.
+type ServiceAccountsCreateServiceAccountJSONRequestBody = ServiceAccountCreate
+
+// ServiceAccountsCreateServiceAccountKeyJSONRequestBody defines body for ServiceAccountsCreateServiceAccountKey for application/json ContentType.
+type ServiceAccountsCreateServiceAccountKeyJSONRequestBody = ApiKeyCreate
 
 // TeamsCreateTeamJSONRequestBody defines body for TeamsCreateTeam for application/json ContentType.
 type TeamsCreateTeamJSONRequestBody = TeamCreate
@@ -6984,6 +7036,28 @@ type ClientInterface interface {
 
 	// RefSheetsActivateRefSheetVersion request
 	RefSheetsActivateRefSheetVersion(ctx context.Context, sheetId openapi_types.UUID, versionId openapi_types.UUID, params *RefSheetsActivateRefSheetVersionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ServiceAccountsListServiceAccounts request
+	ServiceAccountsListServiceAccounts(ctx context.Context, params *ServiceAccountsListServiceAccountsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ServiceAccountsCreateServiceAccountWithBody request with any body
+	ServiceAccountsCreateServiceAccountWithBody(ctx context.Context, params *ServiceAccountsCreateServiceAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	ServiceAccountsCreateServiceAccount(ctx context.Context, params *ServiceAccountsCreateServiceAccountParams, body ServiceAccountsCreateServiceAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ServiceAccountsDeleteServiceAccount request
+	ServiceAccountsDeleteServiceAccount(ctx context.Context, accountId openapi_types.UUID, params *ServiceAccountsDeleteServiceAccountParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ServiceAccountsListServiceAccountKeys request
+	ServiceAccountsListServiceAccountKeys(ctx context.Context, accountId openapi_types.UUID, params *ServiceAccountsListServiceAccountKeysParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ServiceAccountsCreateServiceAccountKeyWithBody request with any body
+	ServiceAccountsCreateServiceAccountKeyWithBody(ctx context.Context, accountId openapi_types.UUID, params *ServiceAccountsCreateServiceAccountKeyParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	ServiceAccountsCreateServiceAccountKey(ctx context.Context, accountId openapi_types.UUID, params *ServiceAccountsCreateServiceAccountKeyParams, body ServiceAccountsCreateServiceAccountKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ServiceAccountsRevokeServiceAccountKey request
+	ServiceAccountsRevokeServiceAccountKey(ctx context.Context, accountId openapi_types.UUID, keyId openapi_types.UUID, params *ServiceAccountsRevokeServiceAccountKeyParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// TeamsListTeams request
 	TeamsListTeams(ctx context.Context, params *TeamsListTeamsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -10542,6 +10616,102 @@ func (c *Client) RefSheetsDeleteRefSheetVersion(ctx context.Context, sheetId ope
 
 func (c *Client) RefSheetsActivateRefSheetVersion(ctx context.Context, sheetId openapi_types.UUID, versionId openapi_types.UUID, params *RefSheetsActivateRefSheetVersionParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewRefSheetsActivateRefSheetVersionRequest(c.Server, sheetId, versionId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ServiceAccountsListServiceAccounts(ctx context.Context, params *ServiceAccountsListServiceAccountsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewServiceAccountsListServiceAccountsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ServiceAccountsCreateServiceAccountWithBody(ctx context.Context, params *ServiceAccountsCreateServiceAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewServiceAccountsCreateServiceAccountRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ServiceAccountsCreateServiceAccount(ctx context.Context, params *ServiceAccountsCreateServiceAccountParams, body ServiceAccountsCreateServiceAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewServiceAccountsCreateServiceAccountRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ServiceAccountsDeleteServiceAccount(ctx context.Context, accountId openapi_types.UUID, params *ServiceAccountsDeleteServiceAccountParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewServiceAccountsDeleteServiceAccountRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ServiceAccountsListServiceAccountKeys(ctx context.Context, accountId openapi_types.UUID, params *ServiceAccountsListServiceAccountKeysParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewServiceAccountsListServiceAccountKeysRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ServiceAccountsCreateServiceAccountKeyWithBody(ctx context.Context, accountId openapi_types.UUID, params *ServiceAccountsCreateServiceAccountKeyParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewServiceAccountsCreateServiceAccountKeyRequestWithBody(c.Server, accountId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ServiceAccountsCreateServiceAccountKey(ctx context.Context, accountId openapi_types.UUID, params *ServiceAccountsCreateServiceAccountKeyParams, body ServiceAccountsCreateServiceAccountKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewServiceAccountsCreateServiceAccountKeyRequest(c.Server, accountId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ServiceAccountsRevokeServiceAccountKey(ctx context.Context, accountId openapi_types.UUID, keyId openapi_types.UUID, params *ServiceAccountsRevokeServiceAccountKeyParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewServiceAccountsRevokeServiceAccountKeyRequest(c.Server, accountId, keyId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -25119,6 +25289,331 @@ func NewRefSheetsActivateRefSheetVersionRequest(server string, sheetId openapi_t
 	return req, nil
 }
 
+// NewServiceAccountsListServiceAccountsRequest generates requests for ServiceAccountsListServiceAccounts
+func NewServiceAccountsListServiceAccountsRequest(server string, params *ServiceAccountsListServiceAccountsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/service-accounts")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
+// NewServiceAccountsCreateServiceAccountRequest calls the generic ServiceAccountsCreateServiceAccount builder with application/json body
+func NewServiceAccountsCreateServiceAccountRequest(server string, params *ServiceAccountsCreateServiceAccountParams, body ServiceAccountsCreateServiceAccountJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewServiceAccountsCreateServiceAccountRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewServiceAccountsCreateServiceAccountRequestWithBody generates requests for ServiceAccountsCreateServiceAccount with any type of body
+func NewServiceAccountsCreateServiceAccountRequestWithBody(server string, params *ServiceAccountsCreateServiceAccountParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/service-accounts")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
+// NewServiceAccountsDeleteServiceAccountRequest generates requests for ServiceAccountsDeleteServiceAccount
+func NewServiceAccountsDeleteServiceAccountRequest(server string, accountId openapi_types.UUID, params *ServiceAccountsDeleteServiceAccountParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/service-accounts/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
+// NewServiceAccountsListServiceAccountKeysRequest generates requests for ServiceAccountsListServiceAccountKeys
+func NewServiceAccountsListServiceAccountKeysRequest(server string, accountId openapi_types.UUID, params *ServiceAccountsListServiceAccountKeysParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/service-accounts/%s/keys", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
+// NewServiceAccountsCreateServiceAccountKeyRequest calls the generic ServiceAccountsCreateServiceAccountKey builder with application/json body
+func NewServiceAccountsCreateServiceAccountKeyRequest(server string, accountId openapi_types.UUID, params *ServiceAccountsCreateServiceAccountKeyParams, body ServiceAccountsCreateServiceAccountKeyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewServiceAccountsCreateServiceAccountKeyRequestWithBody(server, accountId, params, "application/json", bodyReader)
+}
+
+// NewServiceAccountsCreateServiceAccountKeyRequestWithBody generates requests for ServiceAccountsCreateServiceAccountKey with any type of body
+func NewServiceAccountsCreateServiceAccountKeyRequestWithBody(server string, accountId openapi_types.UUID, params *ServiceAccountsCreateServiceAccountKeyParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/service-accounts/%s/keys", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
+// NewServiceAccountsRevokeServiceAccountKeyRequest generates requests for ServiceAccountsRevokeServiceAccountKey
+func NewServiceAccountsRevokeServiceAccountKeyRequest(server string, accountId openapi_types.UUID, keyId openapi_types.UUID, params *ServiceAccountsRevokeServiceAccountKeyParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "key_id", keyId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/service-accounts/%s/keys/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
 // NewTeamsListTeamsRequest generates requests for TeamsListTeams
 func NewTeamsListTeamsRequest(server string, params *TeamsListTeamsParams) (*http.Request, error) {
 	var err error
@@ -27328,6 +27823,28 @@ type ClientWithResponsesInterface interface {
 
 	// RefSheetsActivateRefSheetVersionWithResponse request
 	RefSheetsActivateRefSheetVersionWithResponse(ctx context.Context, sheetId openapi_types.UUID, versionId openapi_types.UUID, params *RefSheetsActivateRefSheetVersionParams, reqEditors ...RequestEditorFn) (*RefSheetsActivateRefSheetVersionResponse, error)
+
+	// ServiceAccountsListServiceAccountsWithResponse request
+	ServiceAccountsListServiceAccountsWithResponse(ctx context.Context, params *ServiceAccountsListServiceAccountsParams, reqEditors ...RequestEditorFn) (*ServiceAccountsListServiceAccountsResponse, error)
+
+	// ServiceAccountsCreateServiceAccountWithBodyWithResponse request with any body
+	ServiceAccountsCreateServiceAccountWithBodyWithResponse(ctx context.Context, params *ServiceAccountsCreateServiceAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ServiceAccountsCreateServiceAccountResponse, error)
+
+	ServiceAccountsCreateServiceAccountWithResponse(ctx context.Context, params *ServiceAccountsCreateServiceAccountParams, body ServiceAccountsCreateServiceAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*ServiceAccountsCreateServiceAccountResponse, error)
+
+	// ServiceAccountsDeleteServiceAccountWithResponse request
+	ServiceAccountsDeleteServiceAccountWithResponse(ctx context.Context, accountId openapi_types.UUID, params *ServiceAccountsDeleteServiceAccountParams, reqEditors ...RequestEditorFn) (*ServiceAccountsDeleteServiceAccountResponse, error)
+
+	// ServiceAccountsListServiceAccountKeysWithResponse request
+	ServiceAccountsListServiceAccountKeysWithResponse(ctx context.Context, accountId openapi_types.UUID, params *ServiceAccountsListServiceAccountKeysParams, reqEditors ...RequestEditorFn) (*ServiceAccountsListServiceAccountKeysResponse, error)
+
+	// ServiceAccountsCreateServiceAccountKeyWithBodyWithResponse request with any body
+	ServiceAccountsCreateServiceAccountKeyWithBodyWithResponse(ctx context.Context, accountId openapi_types.UUID, params *ServiceAccountsCreateServiceAccountKeyParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ServiceAccountsCreateServiceAccountKeyResponse, error)
+
+	ServiceAccountsCreateServiceAccountKeyWithResponse(ctx context.Context, accountId openapi_types.UUID, params *ServiceAccountsCreateServiceAccountKeyParams, body ServiceAccountsCreateServiceAccountKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*ServiceAccountsCreateServiceAccountKeyResponse, error)
+
+	// ServiceAccountsRevokeServiceAccountKeyWithResponse request
+	ServiceAccountsRevokeServiceAccountKeyWithResponse(ctx context.Context, accountId openapi_types.UUID, keyId openapi_types.UUID, params *ServiceAccountsRevokeServiceAccountKeyParams, reqEditors ...RequestEditorFn) (*ServiceAccountsRevokeServiceAccountKeyResponse, error)
 
 	// TeamsListTeamsWithResponse request
 	TeamsListTeamsWithResponse(ctx context.Context, params *TeamsListTeamsParams, reqEditors ...RequestEditorFn) (*TeamsListTeamsResponse, error)
@@ -32685,6 +33202,144 @@ func (r RefSheetsActivateRefSheetVersionResponse) StatusCode() int {
 	return 0
 }
 
+type ServiceAccountsListServiceAccountsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *[]ServiceAccountPublic
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r ServiceAccountsListServiceAccountsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ServiceAccountsListServiceAccountsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ServiceAccountsCreateServiceAccountResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *ServiceAccountPublic
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r ServiceAccountsCreateServiceAccountResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ServiceAccountsCreateServiceAccountResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ServiceAccountsDeleteServiceAccountResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *Message
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r ServiceAccountsDeleteServiceAccountResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ServiceAccountsDeleteServiceAccountResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ServiceAccountsListServiceAccountKeysResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ApiKeysPublic
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r ServiceAccountsListServiceAccountKeysResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ServiceAccountsListServiceAccountKeysResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ServiceAccountsCreateServiceAccountKeyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *ApiKeyCreatedResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r ServiceAccountsCreateServiceAccountKeyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ServiceAccountsCreateServiceAccountKeyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ServiceAccountsRevokeServiceAccountKeyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *Message
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r ServiceAccountsRevokeServiceAccountKeyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ServiceAccountsRevokeServiceAccountKeyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type TeamsListTeamsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -35784,6 +36439,76 @@ func (c *ClientWithResponses) RefSheetsActivateRefSheetVersionWithResponse(ctx c
 		return nil, err
 	}
 	return ParseRefSheetsActivateRefSheetVersionResponse(rsp)
+}
+
+// ServiceAccountsListServiceAccountsWithResponse request returning *ServiceAccountsListServiceAccountsResponse
+func (c *ClientWithResponses) ServiceAccountsListServiceAccountsWithResponse(ctx context.Context, params *ServiceAccountsListServiceAccountsParams, reqEditors ...RequestEditorFn) (*ServiceAccountsListServiceAccountsResponse, error) {
+	rsp, err := c.ServiceAccountsListServiceAccounts(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseServiceAccountsListServiceAccountsResponse(rsp)
+}
+
+// ServiceAccountsCreateServiceAccountWithBodyWithResponse request with arbitrary body returning *ServiceAccountsCreateServiceAccountResponse
+func (c *ClientWithResponses) ServiceAccountsCreateServiceAccountWithBodyWithResponse(ctx context.Context, params *ServiceAccountsCreateServiceAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ServiceAccountsCreateServiceAccountResponse, error) {
+	rsp, err := c.ServiceAccountsCreateServiceAccountWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseServiceAccountsCreateServiceAccountResponse(rsp)
+}
+
+func (c *ClientWithResponses) ServiceAccountsCreateServiceAccountWithResponse(ctx context.Context, params *ServiceAccountsCreateServiceAccountParams, body ServiceAccountsCreateServiceAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*ServiceAccountsCreateServiceAccountResponse, error) {
+	rsp, err := c.ServiceAccountsCreateServiceAccount(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseServiceAccountsCreateServiceAccountResponse(rsp)
+}
+
+// ServiceAccountsDeleteServiceAccountWithResponse request returning *ServiceAccountsDeleteServiceAccountResponse
+func (c *ClientWithResponses) ServiceAccountsDeleteServiceAccountWithResponse(ctx context.Context, accountId openapi_types.UUID, params *ServiceAccountsDeleteServiceAccountParams, reqEditors ...RequestEditorFn) (*ServiceAccountsDeleteServiceAccountResponse, error) {
+	rsp, err := c.ServiceAccountsDeleteServiceAccount(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseServiceAccountsDeleteServiceAccountResponse(rsp)
+}
+
+// ServiceAccountsListServiceAccountKeysWithResponse request returning *ServiceAccountsListServiceAccountKeysResponse
+func (c *ClientWithResponses) ServiceAccountsListServiceAccountKeysWithResponse(ctx context.Context, accountId openapi_types.UUID, params *ServiceAccountsListServiceAccountKeysParams, reqEditors ...RequestEditorFn) (*ServiceAccountsListServiceAccountKeysResponse, error) {
+	rsp, err := c.ServiceAccountsListServiceAccountKeys(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseServiceAccountsListServiceAccountKeysResponse(rsp)
+}
+
+// ServiceAccountsCreateServiceAccountKeyWithBodyWithResponse request with arbitrary body returning *ServiceAccountsCreateServiceAccountKeyResponse
+func (c *ClientWithResponses) ServiceAccountsCreateServiceAccountKeyWithBodyWithResponse(ctx context.Context, accountId openapi_types.UUID, params *ServiceAccountsCreateServiceAccountKeyParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ServiceAccountsCreateServiceAccountKeyResponse, error) {
+	rsp, err := c.ServiceAccountsCreateServiceAccountKeyWithBody(ctx, accountId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseServiceAccountsCreateServiceAccountKeyResponse(rsp)
+}
+
+func (c *ClientWithResponses) ServiceAccountsCreateServiceAccountKeyWithResponse(ctx context.Context, accountId openapi_types.UUID, params *ServiceAccountsCreateServiceAccountKeyParams, body ServiceAccountsCreateServiceAccountKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*ServiceAccountsCreateServiceAccountKeyResponse, error) {
+	rsp, err := c.ServiceAccountsCreateServiceAccountKey(ctx, accountId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseServiceAccountsCreateServiceAccountKeyResponse(rsp)
+}
+
+// ServiceAccountsRevokeServiceAccountKeyWithResponse request returning *ServiceAccountsRevokeServiceAccountKeyResponse
+func (c *ClientWithResponses) ServiceAccountsRevokeServiceAccountKeyWithResponse(ctx context.Context, accountId openapi_types.UUID, keyId openapi_types.UUID, params *ServiceAccountsRevokeServiceAccountKeyParams, reqEditors ...RequestEditorFn) (*ServiceAccountsRevokeServiceAccountKeyResponse, error) {
+	rsp, err := c.ServiceAccountsRevokeServiceAccountKey(ctx, accountId, keyId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseServiceAccountsRevokeServiceAccountKeyResponse(rsp)
 }
 
 // TeamsListTeamsWithResponse request returning *TeamsListTeamsResponse
@@ -43569,6 +44294,204 @@ func ParseRefSheetsActivateRefSheetVersionResponse(rsp *http.Response) (*RefShee
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest ReferenceSheetPublic
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseServiceAccountsListServiceAccountsResponse parses an HTTP response from a ServiceAccountsListServiceAccountsWithResponse call
+func ParseServiceAccountsListServiceAccountsResponse(rsp *http.Response) (*ServiceAccountsListServiceAccountsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ServiceAccountsListServiceAccountsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []ServiceAccountPublic
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseServiceAccountsCreateServiceAccountResponse parses an HTTP response from a ServiceAccountsCreateServiceAccountWithResponse call
+func ParseServiceAccountsCreateServiceAccountResponse(rsp *http.Response) (*ServiceAccountsCreateServiceAccountResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ServiceAccountsCreateServiceAccountResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ServiceAccountPublic
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseServiceAccountsDeleteServiceAccountResponse parses an HTTP response from a ServiceAccountsDeleteServiceAccountWithResponse call
+func ParseServiceAccountsDeleteServiceAccountResponse(rsp *http.Response) (*ServiceAccountsDeleteServiceAccountResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ServiceAccountsDeleteServiceAccountResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Message
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseServiceAccountsListServiceAccountKeysResponse parses an HTTP response from a ServiceAccountsListServiceAccountKeysWithResponse call
+func ParseServiceAccountsListServiceAccountKeysResponse(rsp *http.Response) (*ServiceAccountsListServiceAccountKeysResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ServiceAccountsListServiceAccountKeysResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ApiKeysPublic
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseServiceAccountsCreateServiceAccountKeyResponse parses an HTTP response from a ServiceAccountsCreateServiceAccountKeyWithResponse call
+func ParseServiceAccountsCreateServiceAccountKeyResponse(rsp *http.Response) (*ServiceAccountsCreateServiceAccountKeyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ServiceAccountsCreateServiceAccountKeyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ApiKeyCreatedResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseServiceAccountsRevokeServiceAccountKeyResponse parses an HTTP response from a ServiceAccountsRevokeServiceAccountKeyWithResponse call
+func ParseServiceAccountsRevokeServiceAccountKeyResponse(rsp *http.Response) (*ServiceAccountsRevokeServiceAccountKeyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ServiceAccountsRevokeServiceAccountKeyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Message
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

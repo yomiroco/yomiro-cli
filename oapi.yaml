@@ -11,7 +11,7 @@ output-options:
   # this list to emit command groups only for operations whose primary tag is
   # here. Keep it in step with `publicGroups` in internal/platform/wire.go.
   include-tags:
-    # The 22 public command groups.
+    # The 23 public command groups.
     - agents
     - ai-config
     - ai-providers
@@ -32,6 +32,7 @@ output-options:
     - organizations
     - otel-endpoints
     - ref-sheets
+    - service-accounts
     - teams
     - users
     # Called by hand-written code (internal/platform/client.go): the auth
