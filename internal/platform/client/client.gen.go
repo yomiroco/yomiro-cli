@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -190,6 +191,36 @@ func (e CameraImagePublicReviewState) Valid() bool {
 	}
 }
 
+// Defines values for ComparisonOp.
+const (
+	Eq  ComparisonOp = "eq"
+	Gt  ComparisonOp = "gt"
+	Gte ComparisonOp = "gte"
+	Lt  ComparisonOp = "lt"
+	Lte ComparisonOp = "lte"
+	Neq ComparisonOp = "neq"
+)
+
+// Valid indicates whether the value is a known member of the ComparisonOp enum.
+func (e ComparisonOp) Valid() bool {
+	switch e {
+	case Eq:
+		return true
+	case Gt:
+		return true
+	case Gte:
+		return true
+	case Lt:
+		return true
+	case Lte:
+		return true
+	case Neq:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DetectionSource.
 const (
 	AnnotationProject DetectionSource = "annotation_project"
@@ -202,6 +233,27 @@ func (e DetectionSource) Valid() bool {
 	case AnnotationProject:
 		return true
 	case TextPrompts:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DetectionsConditionMeasure.
+const (
+	DetectionsConditionMeasureCount       DetectionsConditionMeasure = "count"
+	DetectionsConditionMeasureDefectRatio DetectionsConditionMeasure = "defect_ratio"
+	DetectionsConditionMeasureRatePerHour DetectionsConditionMeasure = "rate_per_hour"
+)
+
+// Valid indicates whether the value is a known member of the DetectionsConditionMeasure enum.
+func (e DetectionsConditionMeasure) Valid() bool {
+	switch e {
+	case DetectionsConditionMeasureCount:
+		return true
+	case DetectionsConditionMeasureDefectRatio:
+		return true
+	case DetectionsConditionMeasureRatePerHour:
 		return true
 	default:
 		return false
@@ -337,6 +389,66 @@ func (e LineStatusReasonKind) Valid() bool {
 	case LineStatusReasonKindIncidentOpen:
 		return true
 	case LineStatusReasonKindInspectionFailed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MetricConditionAggregation.
+const (
+	MetricConditionAggregationAvg   MetricConditionAggregation = "avg"
+	MetricConditionAggregationCount MetricConditionAggregation = "count"
+	MetricConditionAggregationMax   MetricConditionAggregation = "max"
+	MetricConditionAggregationMin   MetricConditionAggregation = "min"
+	MetricConditionAggregationP95   MetricConditionAggregation = "p95"
+	MetricConditionAggregationRate  MetricConditionAggregation = "rate"
+	MetricConditionAggregationSum   MetricConditionAggregation = "sum"
+)
+
+// Valid indicates whether the value is a known member of the MetricConditionAggregation enum.
+func (e MetricConditionAggregation) Valid() bool {
+	switch e {
+	case MetricConditionAggregationAvg:
+		return true
+	case MetricConditionAggregationCount:
+		return true
+	case MetricConditionAggregationMax:
+		return true
+	case MetricConditionAggregationMin:
+		return true
+	case MetricConditionAggregationP95:
+		return true
+	case MetricConditionAggregationRate:
+		return true
+	case MetricConditionAggregationSum:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MetricSourceOptionFilters.
+const (
+	Camera      MetricSourceOptionFilters = "camera"
+	Device      MetricSourceOptionFilters = "device"
+	DeviceGroup MetricSourceOptionFilters = "device_group"
+	Label       MetricSourceOptionFilters = "label"
+	Location    MetricSourceOptionFilters = "location"
+)
+
+// Valid indicates whether the value is a known member of the MetricSourceOptionFilters enum.
+func (e MetricSourceOptionFilters) Valid() bool {
+	switch e {
+	case Camera:
+		return true
+	case Device:
+		return true
+	case DeviceGroup:
+		return true
+	case Label:
+		return true
+	case Location:
 		return true
 	default:
 		return false
@@ -989,10 +1101,8 @@ type AlertEventsPublic struct {
 // AlertRuleCreate Properties to receive on alert rule creation.
 type AlertRuleCreate struct {
 	// ComparisonOp Comparison operator (gt/gte/lt/lte/eq/neq)
-	ComparisonOp *string `json:"comparison_op,omitempty"`
-
-	// ConditionSql SQL query returning a numeric value
-	ConditionSql string `json:"condition_sql"`
+	ComparisonOp *string                   `json:"comparison_op,omitempty"`
+	Condition    AlertRuleCreate_Condition `json:"condition"`
 
 	// Description What this rule monitors
 	Description *string `json:"description,omitempty"`
@@ -1021,15 +1131,37 @@ type AlertRuleCreate struct {
 	Threshold float32 `json:"threshold"`
 }
 
+// AlertRuleCreate_Condition defines model for AlertRuleCreate.Condition.
+type AlertRuleCreate_Condition struct {
+	union json.RawMessage
+}
+
+// AlertRulePreview What the condition measures right now, and whether the rule would fire on it.
+type AlertRulePreview struct {
+	Value     *float32 `json:"value"`
+	WouldFire bool     `json:"would_fire"`
+}
+
+// AlertRulePreviewRequest defines model for AlertRulePreviewRequest.
+type AlertRulePreviewRequest struct {
+	// ComparisonOp Comparison operators for alert threshold evaluation.
+	ComparisonOp *ComparisonOp                     `json:"comparison_op,omitempty"`
+	Condition    AlertRulePreviewRequest_Condition `json:"condition"`
+	Threshold    float32                           `json:"threshold"`
+}
+
+// AlertRulePreviewRequest_Condition defines model for AlertRulePreviewRequest.Condition.
+type AlertRulePreviewRequest_Condition struct {
+	union json.RawMessage
+}
+
 // AlertRulePublic Public schema for alert rule responses.
 type AlertRulePublic struct {
 	// ComparisonOp Comparison operator (gt/gte/lt/lte/eq/neq)
-	ComparisonOp *string `json:"comparison_op,omitempty"`
-
-	// ConditionSql SQL query returning a numeric value
-	ConditionSql string              `json:"condition_sql"`
-	CreatedAt    string              `json:"created_at"`
-	CreatedById  *openapi_types.UUID `json:"created_by_id"`
+	ComparisonOp *string                   `json:"comparison_op,omitempty"`
+	Condition    AlertRulePublic_Condition `json:"condition"`
+	CreatedAt    string                    `json:"created_at"`
+	CreatedById  *openapi_types.UUID       `json:"created_by_id"`
 
 	// Description What this rule monitors
 	Description *string `json:"description,omitempty"`
@@ -1059,18 +1191,28 @@ type AlertRulePublic struct {
 	UpdatedAt string  `json:"updated_at"`
 }
 
+// AlertRulePublic_Condition defines model for AlertRulePublic.Condition.
+type AlertRulePublic_Condition struct {
+	union json.RawMessage
+}
+
 // AlertRuleUpdate Properties to receive on alert rule update.
 type AlertRuleUpdate struct {
-	ComparisonOp              *string                   `json:"comparison_op,omitempty"`
-	ConditionSql              *string                   `json:"condition_sql,omitempty"`
-	Description               *string                   `json:"description,omitempty"`
-	Enabled                   *bool                     `json:"enabled,omitempty"`
-	EvaluationIntervalSeconds *int                      `json:"evaluation_interval_seconds,omitempty"`
-	Name                      *string                   `json:"name,omitempty"`
-	NotificationChannels      *[]map[string]interface{} `json:"notification_channels,omitempty"`
-	OpenIncident              *bool                     `json:"open_incident,omitempty"`
-	Severity                  *string                   `json:"severity,omitempty"`
-	Threshold                 *float32                  `json:"threshold,omitempty"`
+	ComparisonOp              *string                    `json:"comparison_op,omitempty"`
+	Condition                 *AlertRuleUpdate_Condition `json:"condition,omitempty"`
+	Description               *string                    `json:"description,omitempty"`
+	Enabled                   *bool                      `json:"enabled,omitempty"`
+	EvaluationIntervalSeconds *int                       `json:"evaluation_interval_seconds,omitempty"`
+	Name                      *string                    `json:"name,omitempty"`
+	NotificationChannels      *[]map[string]interface{}  `json:"notification_channels,omitempty"`
+	OpenIncident              *bool                      `json:"open_incident,omitempty"`
+	Severity                  *string                    `json:"severity,omitempty"`
+	Threshold                 *float32                   `json:"threshold,omitempty"`
+}
+
+// AlertRuleUpdate_Condition defines model for AlertRuleUpdate.Condition.
+type AlertRuleUpdate_Condition struct {
+	union json.RawMessage
 }
 
 // AlertRulesPublic Schema for listing alert rules.
@@ -1755,6 +1897,17 @@ type CapturesListResponse struct {
 	Items []CaptureEventListItem `json:"items"`
 }
 
+// ComparisonOp Comparison operators for alert threshold evaluation.
+type ComparisonOp string
+
+// ConditionOptions What the sentence builder offers, in plain words.
+type ConditionOptions struct {
+	Aggregations    []Option             `json:"aggregations"`
+	DetectionLabels []Option             `json:"detection_labels"`
+	Measures        []Option             `json:"measures"`
+	Sources         []MetricSourceOption `json:"sources"`
+}
+
 // DashboardCreate Properties to receive on dashboard creation.
 type DashboardCreate struct {
 	// Description Dashboard description
@@ -1972,6 +2125,24 @@ type DetectionDigestCounts struct {
 // DetectionSource Detection prompt source for SAM3-LiteText pipeline.
 type DetectionSource string
 
+// DetectionsCondition Objects or sounds detected, counted per track, or the share of inspections that failed.
+type DetectionsCondition struct {
+	Kind string `json:"kind"`
+
+	// Labels Required for count and rate_per_hour; narrows defect_ratio
+	Labels  *[]string                  `json:"labels,omitempty"`
+	Measure DetectionsConditionMeasure `json:"measure"`
+
+	// Scope Where to measure. Kinds combine as AND; ids within a kind as OR. Empty means tenant-wide.
+	Scope *ScopeFilter `json:"scope,omitempty"`
+
+	// WindowSeconds How far back to look, in seconds
+	WindowSeconds int `json:"window_seconds"`
+}
+
+// DetectionsConditionMeasure defines model for DetectionsCondition.Measure.
+type DetectionsConditionMeasure string
+
 // DeviceControl Device control command.
 type DeviceControl struct {
 	Command    string                  `json:"command"`
@@ -2122,6 +2293,13 @@ type EventType string
 
 // ExecutionTier defines model for ExecutionTier.
 type ExecutionTier string
+
+// FieldOption defines model for FieldOption.
+type FieldOption struct {
+	Label   string `json:"label"`
+	Name    string `json:"name"`
+	Numeric bool   `json:"numeric"`
+}
 
 // FrameDetections A single frame's detection results, time-aligned to a capture clip.
 type FrameDetections struct {
@@ -2521,6 +2699,39 @@ type Message struct {
 	Message string `json:"message"`
 }
 
+// MetricCondition An aggregate of one catalogue column over the window, e.g. average CPU on Line 3.
+type MetricCondition struct {
+	Aggregation MetricConditionAggregation `json:"aggregation"`
+
+	// Field An aggregatable column of the source
+	Field string `json:"field"`
+
+	// Filters Where to measure. Kinds combine as AND; ids within a kind as OR. Empty means tenant-wide.
+	Filters *ScopeFilter `json:"filters,omitempty"`
+	Kind    string       `json:"kind"`
+
+	// Source Schema-catalogue table, e.g. device_telemetry
+	Source string `json:"source"`
+
+	// WindowSeconds How far back to look, in seconds
+	WindowSeconds int `json:"window_seconds"`
+}
+
+// MetricConditionAggregation defines model for MetricCondition.Aggregation.
+type MetricConditionAggregation string
+
+// MetricSourceOption defines model for MetricSourceOption.
+type MetricSourceOption struct {
+	Description string                      `json:"description"`
+	Fields      []FieldOption               `json:"fields"`
+	Filters     []MetricSourceOptionFilters `json:"filters"`
+	Label       string                      `json:"label"`
+	Source      string                      `json:"source"`
+}
+
+// MetricSourceOptionFilters defines model for MetricSourceOption.Filters.
+type MetricSourceOptionFilters string
+
 // ModelFormat Supported AI model file formats.
 type ModelFormat string
 
@@ -2567,6 +2778,12 @@ type NotificationSubscription struct {
 // NotificationSubscriptionsUpdate defines model for NotificationSubscriptionsUpdate.
 type NotificationSubscriptionsUpdate struct {
 	Subscriptions []NotificationSubscription `json:"subscriptions"`
+}
+
+// Option defines model for Option.
+type Option struct {
+	Label string `json:"label"`
+	Value string `json:"value"`
 }
 
 // OtelEndpointCreate Properties to receive on endpoint creation.
@@ -2775,6 +2992,23 @@ type RestoreResponse struct {
 type RevealedStream struct {
 	CameraId string `json:"camera_id"`
 	RtspUrl  string `json:"rtsp_url"`
+}
+
+// ScopeFilter Where to measure. Kinds combine as AND; ids within a kind as OR. Empty means tenant-wide.
+type ScopeFilter struct {
+	CameraIds      *[]string             `json:"camera_ids,omitempty"`
+	DeviceGroupIds *[]openapi_types.UUID `json:"device_group_ids,omitempty"`
+	DeviceIds      *[]openapi_types.UUID `json:"device_ids,omitempty"`
+	Labels         *[]string             `json:"labels,omitempty"`
+
+	// LocationIds Includes every location below these
+	LocationIds *[]openapi_types.UUID `json:"location_ids,omitempty"`
+}
+
+// SqlCondition Advanced: a SELECT returning one numeric “value“. Admins only.
+type SqlCondition struct {
+	Kind  string `json:"kind"`
+	Query string `json:"query"`
 }
 
 // StatCardResponse A dashboard stat: what it is, whether it needs a look, why, and where to go.
@@ -3309,6 +3543,11 @@ type AiProvidersListProviderModelsParams struct {
 	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
 }
 
+// AlertsGetConditionOptionsParams defines parameters for AlertsGetConditionOptions.
+type AlertsGetConditionOptionsParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
 // AlertsListAlertEventsParams defines parameters for AlertsListAlertEvents.
 type AlertsListAlertEventsParams struct {
 	Skip        *int                `form:"skip,omitempty" json:"skip,omitempty"`
@@ -3339,6 +3578,11 @@ type AlertsListAlertRulesParams struct {
 
 // AlertsCreateAlertRuleParams defines parameters for AlertsCreateAlertRule.
 type AlertsCreateAlertRuleParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
+// AlertsPreviewAlertRuleParams defines parameters for AlertsPreviewAlertRule.
+type AlertsPreviewAlertRuleParams struct {
 	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
 }
 
@@ -4492,6 +4736,9 @@ type AiProvidersUpdateAiProviderJSONRequestBody = TenantAIProviderUpdate
 // AlertsCreateAlertRuleJSONRequestBody defines body for AlertsCreateAlertRule for application/json ContentType.
 type AlertsCreateAlertRuleJSONRequestBody = AlertRuleCreate
 
+// AlertsPreviewAlertRuleJSONRequestBody defines body for AlertsPreviewAlertRule for application/json ContentType.
+type AlertsPreviewAlertRuleJSONRequestBody = AlertRulePreviewRequest
+
 // AlertsUpdateAlertRuleJSONRequestBody defines body for AlertsUpdateAlertRule for application/json ContentType.
 type AlertsUpdateAlertRuleJSONRequestBody = AlertRuleUpdate
 
@@ -4677,6 +4924,482 @@ type UsersRegisterMyPushDeviceJSONRequestBody = PushDeviceRegister
 
 // UsersUpdateUserJSONRequestBody defines body for UsersUpdateUser for application/json ContentType.
 type UsersUpdateUserJSONRequestBody = UserUpdate
+
+// AsMetricCondition returns the union data inside the AlertRuleCreate_Condition as a MetricCondition
+func (t AlertRuleCreate_Condition) AsMetricCondition() (MetricCondition, error) {
+	var body MetricCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromMetricCondition overwrites any union data inside the AlertRuleCreate_Condition as the provided MetricCondition
+func (t *AlertRuleCreate_Condition) FromMetricCondition(v MetricCondition) error {
+	v.Kind = "metric"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeMetricCondition performs a merge with any union data inside the AlertRuleCreate_Condition, using the provided MetricCondition
+func (t *AlertRuleCreate_Condition) MergeMetricCondition(v MetricCondition) error {
+	v.Kind = "metric"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsDetectionsCondition returns the union data inside the AlertRuleCreate_Condition as a DetectionsCondition
+func (t AlertRuleCreate_Condition) AsDetectionsCondition() (DetectionsCondition, error) {
+	var body DetectionsCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDetectionsCondition overwrites any union data inside the AlertRuleCreate_Condition as the provided DetectionsCondition
+func (t *AlertRuleCreate_Condition) FromDetectionsCondition(v DetectionsCondition) error {
+	v.Kind = "detections"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDetectionsCondition performs a merge with any union data inside the AlertRuleCreate_Condition, using the provided DetectionsCondition
+func (t *AlertRuleCreate_Condition) MergeDetectionsCondition(v DetectionsCondition) error {
+	v.Kind = "detections"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSqlCondition returns the union data inside the AlertRuleCreate_Condition as a SqlCondition
+func (t AlertRuleCreate_Condition) AsSqlCondition() (SqlCondition, error) {
+	var body SqlCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSqlCondition overwrites any union data inside the AlertRuleCreate_Condition as the provided SqlCondition
+func (t *AlertRuleCreate_Condition) FromSqlCondition(v SqlCondition) error {
+	v.Kind = "sql"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSqlCondition performs a merge with any union data inside the AlertRuleCreate_Condition, using the provided SqlCondition
+func (t *AlertRuleCreate_Condition) MergeSqlCondition(v SqlCondition) error {
+	v.Kind = "sql"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AlertRuleCreate_Condition) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"kind"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t AlertRuleCreate_Condition) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "detections":
+		return t.AsDetectionsCondition()
+	case "metric":
+		return t.AsMetricCondition()
+	case "sql":
+		return t.AsSqlCondition()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t AlertRuleCreate_Condition) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AlertRuleCreate_Condition) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsMetricCondition returns the union data inside the AlertRulePreviewRequest_Condition as a MetricCondition
+func (t AlertRulePreviewRequest_Condition) AsMetricCondition() (MetricCondition, error) {
+	var body MetricCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromMetricCondition overwrites any union data inside the AlertRulePreviewRequest_Condition as the provided MetricCondition
+func (t *AlertRulePreviewRequest_Condition) FromMetricCondition(v MetricCondition) error {
+	v.Kind = "metric"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeMetricCondition performs a merge with any union data inside the AlertRulePreviewRequest_Condition, using the provided MetricCondition
+func (t *AlertRulePreviewRequest_Condition) MergeMetricCondition(v MetricCondition) error {
+	v.Kind = "metric"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsDetectionsCondition returns the union data inside the AlertRulePreviewRequest_Condition as a DetectionsCondition
+func (t AlertRulePreviewRequest_Condition) AsDetectionsCondition() (DetectionsCondition, error) {
+	var body DetectionsCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDetectionsCondition overwrites any union data inside the AlertRulePreviewRequest_Condition as the provided DetectionsCondition
+func (t *AlertRulePreviewRequest_Condition) FromDetectionsCondition(v DetectionsCondition) error {
+	v.Kind = "detections"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDetectionsCondition performs a merge with any union data inside the AlertRulePreviewRequest_Condition, using the provided DetectionsCondition
+func (t *AlertRulePreviewRequest_Condition) MergeDetectionsCondition(v DetectionsCondition) error {
+	v.Kind = "detections"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSqlCondition returns the union data inside the AlertRulePreviewRequest_Condition as a SqlCondition
+func (t AlertRulePreviewRequest_Condition) AsSqlCondition() (SqlCondition, error) {
+	var body SqlCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSqlCondition overwrites any union data inside the AlertRulePreviewRequest_Condition as the provided SqlCondition
+func (t *AlertRulePreviewRequest_Condition) FromSqlCondition(v SqlCondition) error {
+	v.Kind = "sql"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSqlCondition performs a merge with any union data inside the AlertRulePreviewRequest_Condition, using the provided SqlCondition
+func (t *AlertRulePreviewRequest_Condition) MergeSqlCondition(v SqlCondition) error {
+	v.Kind = "sql"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AlertRulePreviewRequest_Condition) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"kind"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t AlertRulePreviewRequest_Condition) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "detections":
+		return t.AsDetectionsCondition()
+	case "metric":
+		return t.AsMetricCondition()
+	case "sql":
+		return t.AsSqlCondition()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t AlertRulePreviewRequest_Condition) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AlertRulePreviewRequest_Condition) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsMetricCondition returns the union data inside the AlertRulePublic_Condition as a MetricCondition
+func (t AlertRulePublic_Condition) AsMetricCondition() (MetricCondition, error) {
+	var body MetricCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromMetricCondition overwrites any union data inside the AlertRulePublic_Condition as the provided MetricCondition
+func (t *AlertRulePublic_Condition) FromMetricCondition(v MetricCondition) error {
+	v.Kind = "metric"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeMetricCondition performs a merge with any union data inside the AlertRulePublic_Condition, using the provided MetricCondition
+func (t *AlertRulePublic_Condition) MergeMetricCondition(v MetricCondition) error {
+	v.Kind = "metric"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsDetectionsCondition returns the union data inside the AlertRulePublic_Condition as a DetectionsCondition
+func (t AlertRulePublic_Condition) AsDetectionsCondition() (DetectionsCondition, error) {
+	var body DetectionsCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDetectionsCondition overwrites any union data inside the AlertRulePublic_Condition as the provided DetectionsCondition
+func (t *AlertRulePublic_Condition) FromDetectionsCondition(v DetectionsCondition) error {
+	v.Kind = "detections"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDetectionsCondition performs a merge with any union data inside the AlertRulePublic_Condition, using the provided DetectionsCondition
+func (t *AlertRulePublic_Condition) MergeDetectionsCondition(v DetectionsCondition) error {
+	v.Kind = "detections"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSqlCondition returns the union data inside the AlertRulePublic_Condition as a SqlCondition
+func (t AlertRulePublic_Condition) AsSqlCondition() (SqlCondition, error) {
+	var body SqlCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSqlCondition overwrites any union data inside the AlertRulePublic_Condition as the provided SqlCondition
+func (t *AlertRulePublic_Condition) FromSqlCondition(v SqlCondition) error {
+	v.Kind = "sql"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSqlCondition performs a merge with any union data inside the AlertRulePublic_Condition, using the provided SqlCondition
+func (t *AlertRulePublic_Condition) MergeSqlCondition(v SqlCondition) error {
+	v.Kind = "sql"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AlertRulePublic_Condition) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"kind"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t AlertRulePublic_Condition) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "detections":
+		return t.AsDetectionsCondition()
+	case "metric":
+		return t.AsMetricCondition()
+	case "sql":
+		return t.AsSqlCondition()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t AlertRulePublic_Condition) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AlertRulePublic_Condition) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsMetricCondition returns the union data inside the AlertRuleUpdate_Condition as a MetricCondition
+func (t AlertRuleUpdate_Condition) AsMetricCondition() (MetricCondition, error) {
+	var body MetricCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromMetricCondition overwrites any union data inside the AlertRuleUpdate_Condition as the provided MetricCondition
+func (t *AlertRuleUpdate_Condition) FromMetricCondition(v MetricCondition) error {
+	v.Kind = "metric"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeMetricCondition performs a merge with any union data inside the AlertRuleUpdate_Condition, using the provided MetricCondition
+func (t *AlertRuleUpdate_Condition) MergeMetricCondition(v MetricCondition) error {
+	v.Kind = "metric"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsDetectionsCondition returns the union data inside the AlertRuleUpdate_Condition as a DetectionsCondition
+func (t AlertRuleUpdate_Condition) AsDetectionsCondition() (DetectionsCondition, error) {
+	var body DetectionsCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDetectionsCondition overwrites any union data inside the AlertRuleUpdate_Condition as the provided DetectionsCondition
+func (t *AlertRuleUpdate_Condition) FromDetectionsCondition(v DetectionsCondition) error {
+	v.Kind = "detections"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDetectionsCondition performs a merge with any union data inside the AlertRuleUpdate_Condition, using the provided DetectionsCondition
+func (t *AlertRuleUpdate_Condition) MergeDetectionsCondition(v DetectionsCondition) error {
+	v.Kind = "detections"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSqlCondition returns the union data inside the AlertRuleUpdate_Condition as a SqlCondition
+func (t AlertRuleUpdate_Condition) AsSqlCondition() (SqlCondition, error) {
+	var body SqlCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSqlCondition overwrites any union data inside the AlertRuleUpdate_Condition as the provided SqlCondition
+func (t *AlertRuleUpdate_Condition) FromSqlCondition(v SqlCondition) error {
+	v.Kind = "sql"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSqlCondition performs a merge with any union data inside the AlertRuleUpdate_Condition, using the provided SqlCondition
+func (t *AlertRuleUpdate_Condition) MergeSqlCondition(v SqlCondition) error {
+	v.Kind = "sql"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AlertRuleUpdate_Condition) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"kind"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t AlertRuleUpdate_Condition) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "detections":
+		return t.AsDetectionsCondition()
+	case "metric":
+		return t.AsMetricCondition()
+	case "sql":
+		return t.AsSqlCondition()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t AlertRuleUpdate_Condition) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AlertRuleUpdate_Condition) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
 
 // AsValidationErrorLoc0 returns the union data inside the ValidationError_Loc_Item as a ValidationErrorLoc0
 func (t ValidationError_Loc_Item) AsValidationErrorLoc0() (ValidationErrorLoc0, error) {
@@ -4918,6 +5641,9 @@ type ClientInterface interface {
 	// AiProvidersListProviderModels request
 	AiProvidersListProviderModels(ctx context.Context, providerId openapi_types.UUID, params *AiProvidersListProviderModelsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// AlertsGetConditionOptions request
+	AlertsGetConditionOptions(ctx context.Context, params *AlertsGetConditionOptionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// AlertsListAlertEvents request
 	AlertsListAlertEvents(ctx context.Context, params *AlertsListAlertEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -4934,6 +5660,11 @@ type ClientInterface interface {
 	AlertsCreateAlertRuleWithBody(ctx context.Context, params *AlertsCreateAlertRuleParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	AlertsCreateAlertRule(ctx context.Context, params *AlertsCreateAlertRuleParams, body AlertsCreateAlertRuleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AlertsPreviewAlertRuleWithBody request with any body
+	AlertsPreviewAlertRuleWithBody(ctx context.Context, params *AlertsPreviewAlertRuleParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AlertsPreviewAlertRule(ctx context.Context, params *AlertsPreviewAlertRuleParams, body AlertsPreviewAlertRuleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AlertsDeleteAlertRule request
 	AlertsDeleteAlertRule(ctx context.Context, ruleId openapi_types.UUID, params *AlertsDeleteAlertRuleParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -6113,6 +6844,18 @@ func (c *Client) AiProvidersListProviderModels(ctx context.Context, providerId o
 	return c.Client.Do(req)
 }
 
+func (c *Client) AlertsGetConditionOptions(ctx context.Context, params *AlertsGetConditionOptionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAlertsGetConditionOptionsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) AlertsListAlertEvents(ctx context.Context, params *AlertsListAlertEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAlertsListAlertEventsRequest(c.Server, params)
 	if err != nil {
@@ -6175,6 +6918,30 @@ func (c *Client) AlertsCreateAlertRuleWithBody(ctx context.Context, params *Aler
 
 func (c *Client) AlertsCreateAlertRule(ctx context.Context, params *AlertsCreateAlertRuleParams, body AlertsCreateAlertRuleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAlertsCreateAlertRuleRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AlertsPreviewAlertRuleWithBody(ctx context.Context, params *AlertsPreviewAlertRuleParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAlertsPreviewAlertRuleRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AlertsPreviewAlertRule(ctx context.Context, params *AlertsPreviewAlertRuleParams, body AlertsPreviewAlertRuleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAlertsPreviewAlertRuleRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -11002,6 +11769,50 @@ func NewAiProvidersListProviderModelsRequest(server string, providerId openapi_t
 	return req, nil
 }
 
+// NewAlertsGetConditionOptionsRequest generates requests for AlertsGetConditionOptions
+func NewAlertsGetConditionOptionsRequest(server string, params *AlertsGetConditionOptionsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/alerts/condition-options")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
 // NewAlertsListAlertEventsRequest generates requests for AlertsListAlertEvents
 func NewAlertsListAlertEventsRequest(server string, params *AlertsListAlertEventsParams) (*http.Request, error) {
 	var err error
@@ -11353,6 +12164,63 @@ func NewAlertsCreateAlertRuleRequestWithBody(server string, params *AlertsCreate
 	}
 
 	operationPath := fmt.Sprintf("/api/v1/alerts/rules")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
+// NewAlertsPreviewAlertRuleRequest calls the generic AlertsPreviewAlertRule builder with application/json body
+func NewAlertsPreviewAlertRuleRequest(server string, params *AlertsPreviewAlertRuleParams, body AlertsPreviewAlertRuleJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAlertsPreviewAlertRuleRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewAlertsPreviewAlertRuleRequestWithBody generates requests for AlertsPreviewAlertRule with any type of body
+func NewAlertsPreviewAlertRuleRequestWithBody(server string, params *AlertsPreviewAlertRuleParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/alerts/rules/preview")
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -24192,6 +25060,9 @@ type ClientWithResponsesInterface interface {
 	// AiProvidersListProviderModelsWithResponse request
 	AiProvidersListProviderModelsWithResponse(ctx context.Context, providerId openapi_types.UUID, params *AiProvidersListProviderModelsParams, reqEditors ...RequestEditorFn) (*AiProvidersListProviderModelsResponse, error)
 
+	// AlertsGetConditionOptionsWithResponse request
+	AlertsGetConditionOptionsWithResponse(ctx context.Context, params *AlertsGetConditionOptionsParams, reqEditors ...RequestEditorFn) (*AlertsGetConditionOptionsResponse, error)
+
 	// AlertsListAlertEventsWithResponse request
 	AlertsListAlertEventsWithResponse(ctx context.Context, params *AlertsListAlertEventsParams, reqEditors ...RequestEditorFn) (*AlertsListAlertEventsResponse, error)
 
@@ -24208,6 +25079,11 @@ type ClientWithResponsesInterface interface {
 	AlertsCreateAlertRuleWithBodyWithResponse(ctx context.Context, params *AlertsCreateAlertRuleParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AlertsCreateAlertRuleResponse, error)
 
 	AlertsCreateAlertRuleWithResponse(ctx context.Context, params *AlertsCreateAlertRuleParams, body AlertsCreateAlertRuleJSONRequestBody, reqEditors ...RequestEditorFn) (*AlertsCreateAlertRuleResponse, error)
+
+	// AlertsPreviewAlertRuleWithBodyWithResponse request with any body
+	AlertsPreviewAlertRuleWithBodyWithResponse(ctx context.Context, params *AlertsPreviewAlertRuleParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AlertsPreviewAlertRuleResponse, error)
+
+	AlertsPreviewAlertRuleWithResponse(ctx context.Context, params *AlertsPreviewAlertRuleParams, body AlertsPreviewAlertRuleJSONRequestBody, reqEditors ...RequestEditorFn) (*AlertsPreviewAlertRuleResponse, error)
 
 	// AlertsDeleteAlertRuleWithResponse request
 	AlertsDeleteAlertRuleWithResponse(ctx context.Context, ruleId openapi_types.UUID, params *AlertsDeleteAlertRuleParams, reqEditors ...RequestEditorFn) (*AlertsDeleteAlertRuleResponse, error)
@@ -25601,6 +26477,29 @@ func (r AiProvidersListProviderModelsResponse) StatusCode() int {
 	return 0
 }
 
+type AlertsGetConditionOptionsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ConditionOptions
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r AlertsGetConditionOptionsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AlertsGetConditionOptionsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type AlertsListAlertEventsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -25710,6 +26609,29 @@ func (r AlertsCreateAlertRuleResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r AlertsCreateAlertRuleResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AlertsPreviewAlertRuleResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AlertRulePreview
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r AlertsPreviewAlertRuleResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AlertsPreviewAlertRuleResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -30763,6 +31685,15 @@ func (c *ClientWithResponses) AiProvidersListProviderModelsWithResponse(ctx cont
 	return ParseAiProvidersListProviderModelsResponse(rsp)
 }
 
+// AlertsGetConditionOptionsWithResponse request returning *AlertsGetConditionOptionsResponse
+func (c *ClientWithResponses) AlertsGetConditionOptionsWithResponse(ctx context.Context, params *AlertsGetConditionOptionsParams, reqEditors ...RequestEditorFn) (*AlertsGetConditionOptionsResponse, error) {
+	rsp, err := c.AlertsGetConditionOptions(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAlertsGetConditionOptionsResponse(rsp)
+}
+
 // AlertsListAlertEventsWithResponse request returning *AlertsListAlertEventsResponse
 func (c *ClientWithResponses) AlertsListAlertEventsWithResponse(ctx context.Context, params *AlertsListAlertEventsParams, reqEditors ...RequestEditorFn) (*AlertsListAlertEventsResponse, error) {
 	rsp, err := c.AlertsListAlertEvents(ctx, params, reqEditors...)
@@ -30814,6 +31745,23 @@ func (c *ClientWithResponses) AlertsCreateAlertRuleWithResponse(ctx context.Cont
 		return nil, err
 	}
 	return ParseAlertsCreateAlertRuleResponse(rsp)
+}
+
+// AlertsPreviewAlertRuleWithBodyWithResponse request with arbitrary body returning *AlertsPreviewAlertRuleResponse
+func (c *ClientWithResponses) AlertsPreviewAlertRuleWithBodyWithResponse(ctx context.Context, params *AlertsPreviewAlertRuleParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AlertsPreviewAlertRuleResponse, error) {
+	rsp, err := c.AlertsPreviewAlertRuleWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAlertsPreviewAlertRuleResponse(rsp)
+}
+
+func (c *ClientWithResponses) AlertsPreviewAlertRuleWithResponse(ctx context.Context, params *AlertsPreviewAlertRuleParams, body AlertsPreviewAlertRuleJSONRequestBody, reqEditors ...RequestEditorFn) (*AlertsPreviewAlertRuleResponse, error) {
+	rsp, err := c.AlertsPreviewAlertRule(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAlertsPreviewAlertRuleResponse(rsp)
 }
 
 // AlertsDeleteAlertRuleWithResponse request returning *AlertsDeleteAlertRuleResponse
@@ -34039,6 +34987,39 @@ func ParseAiProvidersListProviderModelsResponse(rsp *http.Response) (*AiProvider
 	return response, nil
 }
 
+// ParseAlertsGetConditionOptionsResponse parses an HTTP response from a AlertsGetConditionOptionsWithResponse call
+func ParseAlertsGetConditionOptionsResponse(rsp *http.Response) (*AlertsGetConditionOptionsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AlertsGetConditionOptionsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ConditionOptions
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseAlertsListAlertEventsResponse parses an HTTP response from a AlertsListAlertEventsWithResponse call
 func ParseAlertsListAlertEventsResponse(rsp *http.Response) (*AlertsListAlertEventsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -34187,6 +35168,39 @@ func ParseAlertsCreateAlertRuleResponse(rsp *http.Response) (*AlertsCreateAlertR
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest AlertRulePublic
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAlertsPreviewAlertRuleResponse parses an HTTP response from a AlertsPreviewAlertRuleWithResponse call
+func ParseAlertsPreviewAlertRuleResponse(rsp *http.Response) (*AlertsPreviewAlertRuleResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AlertsPreviewAlertRuleResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AlertRulePreview
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

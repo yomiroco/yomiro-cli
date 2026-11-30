@@ -51,10 +51,10 @@ func NewAlertsCmd(getClient func() *client.ClientWithResponses) *cobra.Command {
 		cmd := &cobra.Command{
 			Use:   "create-rule",
 			Short: "Create Alert Rule",
-			Long:  "Create Alert Rule.\n\nRequest body fields:\n  comparison_op                string   optional  Comparison operator (gt/gte/lt/lte/eq/neq)\n  condition_sql                string   required  SQL query returning a numeric value\n  description                  string   optional  What this rule monitors\n  enabled                      boolean  optional  Whether this rule is active\n  evaluation_interval_seconds  integer  optional  How often to check (seconds)\n  name                         string   required  Human-readable rule name\n  notification_channels        array    optional  MQTT notification channels; webhooks are tenant webhook endpoints\n  open_incident                boolean  optional  Open (or join) an incident each time the rule fires\n  severity                     string   optional  Alert severity level\n  source_dashboard_id          uuid     optional\n  source_widget_id             string   optional\n  threshold                    number   required  Comparison value\n\nRun with --skeleton to print a starter JSON template you can edit\nand replay via --json-body @body.json.\n",
+			Long:  "Create Alert Rule.\n\nRequest body fields:\n  comparison_op                string   optional  Comparison operator (gt/gte/lt/lte/eq/neq)\n  condition                    any      required\n  description                  string   optional  What this rule monitors\n  enabled                      boolean  optional  Whether this rule is active\n  evaluation_interval_seconds  integer  optional  How often to check (seconds)\n  name                         string   required  Human-readable rule name\n  notification_channels        array    optional  MQTT notification channels; webhooks are tenant webhook endpoints\n  open_incident                boolean  optional  Open (or join) an incident each time the rule fires\n  severity                     string   optional  Alert severity level\n  source_dashboard_id          uuid     optional\n  source_widget_id             string   optional\n  threshold                    number   required  Comparison value\n\nRun with --skeleton to print a starter JSON template you can edit\nand replay via --json-body @body.json.\n",
 			RunE: func(cmd *cobra.Command, args []string) error {
 				if skeleton {
-					fmt.Fprintln(cmd.OutOrStdout(), "{\n  \"comparison_op\": null,\n  \"condition_sql\": \"\",\n  \"description\": null,\n  \"enabled\": null,\n  \"evaluation_interval_seconds\": null,\n  \"name\": \"\",\n  \"notification_channels\": null,\n  \"open_incident\": null,\n  \"severity\": null,\n  \"source_dashboard_id\": null,\n  \"source_widget_id\": null,\n  \"threshold\": 0\n}")
+					fmt.Fprintln(cmd.OutOrStdout(), "{\n  \"comparison_op\": null,\n  \"condition\": null,\n  \"description\": null,\n  \"enabled\": null,\n  \"evaluation_interval_seconds\": null,\n  \"name\": \"\",\n  \"notification_channels\": null,\n  \"open_incident\": null,\n  \"severity\": null,\n  \"source_dashboard_id\": null,\n  \"source_widget_id\": null,\n  \"threshold\": 0\n}")
 					return nil
 				}
 				ctx := cmd.Context()
@@ -193,6 +193,24 @@ func NewAlertsCmd(getClient func() *client.ClientWithResponses) *cobra.Command {
 	}
 
 	{
+		var params client.AlertsGetConditionOptionsParams
+		cmd := &cobra.Command{
+			Use:   "get-condition-options",
+			Short: "Get Condition Options",
+			RunE: func(cmd *cobra.Command, args []string) error {
+				ctx := cmd.Context()
+				resp, err := getClient().AlertsGetConditionOptionsWithResponse(ctx, &params)
+				if err != nil {
+					return err
+				}
+				return output.RenderResponse(cmd, resp)
+			},
+		}
+		bindings.DefineQueryFlags(cmd, &params)
+		root.AddCommand(cmd)
+	}
+
+	{
 		var params client.AlertsListAlertEventsParams
 		cmd := &cobra.Command{
 			Use:   "list-events",
@@ -229,17 +247,50 @@ func NewAlertsCmd(getClient func() *client.ClientWithResponses) *cobra.Command {
 	}
 
 	{
+		var params client.AlertsPreviewAlertRuleParams
+		var bodyJSON string
+		var skeleton bool
+		cmd := &cobra.Command{
+			Use:   "preview-rule",
+			Short: "Preview Alert Rule",
+			Long:  "Preview Alert Rule.\n\nRequest body fields:\n  comparison_op  string  optional  one of: gt, gte, lt, lte, eq, neq; Comparison operators for alert threshold eva…\n  condition      any     required\n  threshold      number  required\n\nRun with --skeleton to print a starter JSON template you can edit\nand replay via --json-body @body.json.\n",
+			RunE: func(cmd *cobra.Command, args []string) error {
+				if skeleton {
+					fmt.Fprintln(cmd.OutOrStdout(), "{\n  \"comparison_op\": null,\n  \"condition\": null,\n  \"threshold\": 0\n}")
+					return nil
+				}
+				ctx := cmd.Context()
+				var body client.AlertsPreviewAlertRuleJSONRequestBody
+				if err := bindings.LoadJSONBody(bodyJSON, &body); err != nil {
+					return err
+				}
+				resp, err := getClient().AlertsPreviewAlertRuleWithResponse(ctx, &params, body)
+				if err != nil {
+					return err
+				}
+				return output.RenderResponse(cmd, resp)
+			},
+		}
+		bindings.DefineQueryFlags(cmd, &params)
+		cmd.Flags().StringVar(&bodyJSON, "json-body", "", "Request body as JSON (literal or @file)")
+		cmd.Flags().BoolVar(&skeleton, "skeleton", false, "Print a JSON skeleton of the request body and exit")
+		cmd.MarkFlagsOneRequired("json-body", "skeleton")
+		cmd.MarkFlagsMutuallyExclusive("json-body", "skeleton")
+		root.AddCommand(cmd)
+	}
+
+	{
 		var params client.AlertsUpdateAlertRuleParams
 		var bodyJSON string
 		var skeleton bool
 		cmd := &cobra.Command{
 			Use:   "update-rule <ruleId>",
 			Short: "Update Alert Rule",
-			Long:  "Update Alert Rule.\n\nRequest body fields:\n  comparison_op                string   optional\n  condition_sql                string   optional\n  description                  string   optional\n  enabled                      boolean  optional\n  evaluation_interval_seconds  integer  optional\n  name                         string   optional\n  notification_channels        array    optional\n  open_incident                boolean  optional\n  severity                     string   optional\n  threshold                    number   optional\n\nRun with --skeleton to print a starter JSON template you can edit\nand replay via --json-body @body.json.\n",
+			Long:  "Update Alert Rule.\n\nRequest body fields:\n  comparison_op                string   optional\n  condition                    any      optional\n  description                  string   optional\n  enabled                      boolean  optional\n  evaluation_interval_seconds  integer  optional\n  name                         string   optional\n  notification_channels        array    optional\n  open_incident                boolean  optional\n  severity                     string   optional\n  threshold                    number   optional\n\nRun with --skeleton to print a starter JSON template you can edit\nand replay via --json-body @body.json.\n",
 			Args:  cobra.ExactArgs(1),
 			RunE: func(cmd *cobra.Command, args []string) error {
 				if skeleton {
-					fmt.Fprintln(cmd.OutOrStdout(), "{\n  \"comparison_op\": null,\n  \"condition_sql\": null,\n  \"description\": null,\n  \"enabled\": null,\n  \"evaluation_interval_seconds\": null,\n  \"name\": null,\n  \"notification_channels\": null,\n  \"open_incident\": null,\n  \"severity\": null,\n  \"threshold\": null\n}")
+					fmt.Fprintln(cmd.OutOrStdout(), "{\n  \"comparison_op\": null,\n  \"condition\": null,\n  \"description\": null,\n  \"enabled\": null,\n  \"evaluation_interval_seconds\": null,\n  \"name\": null,\n  \"notification_channels\": null,\n  \"open_incident\": null,\n  \"severity\": null,\n  \"threshold\": null\n}")
 					return nil
 				}
 				ctx := cmd.Context()
