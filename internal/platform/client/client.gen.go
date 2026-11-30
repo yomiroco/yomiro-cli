@@ -371,6 +371,72 @@ func (e ExecutionTier) Valid() bool {
 	}
 }
 
+// Defines values for ExportDataset.
+const (
+	Detections  ExportDataset = "detections"
+	Incidents   ExportDataset = "incidents"
+	Inspections ExportDataset = "inspections"
+	Telemetry   ExportDataset = "telemetry"
+)
+
+// Valid indicates whether the value is a known member of the ExportDataset enum.
+func (e ExportDataset) Valid() bool {
+	switch e {
+	case Detections:
+		return true
+	case Incidents:
+		return true
+	case Inspections:
+		return true
+	case Telemetry:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExportFormat.
+const (
+	Csv     ExportFormat = "csv"
+	Parquet ExportFormat = "parquet"
+)
+
+// Valid indicates whether the value is a known member of the ExportFormat enum.
+func (e ExportFormat) Valid() bool {
+	switch e {
+	case Csv:
+		return true
+	case Parquet:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExportStatus.
+const (
+	ExportStatusDone    ExportStatus = "done"
+	ExportStatusFailed  ExportStatus = "failed"
+	ExportStatusQueued  ExportStatus = "queued"
+	ExportStatusRunning ExportStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the ExportStatus enum.
+func (e ExportStatus) Valid() bool {
+	switch e {
+	case ExportStatusDone:
+		return true
+	case ExportStatusFailed:
+		return true
+	case ExportStatusQueued:
+		return true
+	case ExportStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for HookSecurityMode.
 const (
 	HookSecurityModeApprovalRequired HookSecurityMode = "approval_required"
@@ -394,22 +460,22 @@ func (e HookSecurityMode) Valid() bool {
 
 // Defines values for InvestigationStatus.
 const (
-	Completed InvestigationStatus = "completed"
-	Failed    InvestigationStatus = "failed"
-	Queued    InvestigationStatus = "queued"
-	Running   InvestigationStatus = "running"
+	InvestigationStatusCompleted InvestigationStatus = "completed"
+	InvestigationStatusFailed    InvestigationStatus = "failed"
+	InvestigationStatusQueued    InvestigationStatus = "queued"
+	InvestigationStatusRunning   InvestigationStatus = "running"
 )
 
 // Valid indicates whether the value is a known member of the InvestigationStatus enum.
 func (e InvestigationStatus) Valid() bool {
 	switch e {
-	case Completed:
+	case InvestigationStatusCompleted:
 		return true
-	case Failed:
+	case InvestigationStatusFailed:
 		return true
-	case Queued:
+	case InvestigationStatusQueued:
 		return true
-	case Running:
+	case InvestigationStatusRunning:
 		return true
 	default:
 		return false
@@ -2659,6 +2725,46 @@ type EventType string
 // ExecutionTier defines model for ExecutionTier.
 type ExecutionTier string
 
+// ExportCreate defines model for ExportCreate.
+type ExportCreate struct {
+	Dataset  ExportDataset       `json:"dataset"`
+	DeviceId *openapi_types.UUID `json:"device_id,omitempty"`
+	Format   *ExportFormat       `json:"format,omitempty"`
+
+	// LocationId A location and everything below it
+	LocationId *openapi_types.UUID `json:"location_id,omitempty"`
+	TimeFrom   time.Time           `json:"time_from"`
+	TimeTo     time.Time           `json:"time_to"`
+}
+
+// ExportDataset defines model for ExportDataset.
+type ExportDataset string
+
+// ExportFormat defines model for ExportFormat.
+type ExportFormat string
+
+// ExportJobPublic defines model for ExportJobPublic.
+type ExportJobPublic struct {
+	CreatedAt string              `json:"created_at"`
+	Dataset   ExportDataset       `json:"dataset"`
+	DeviceId  *openapi_types.UUID `json:"device_id"`
+
+	// DownloadUrl Valid for 24 hours once the export is done
+	DownloadUrl *string             `json:"download_url,omitempty"`
+	Error       *string             `json:"error"`
+	FinishedAt  *string             `json:"finished_at"`
+	Format      ExportFormat        `json:"format"`
+	Id          openapi_types.UUID  `json:"id"`
+	LocationId  *openapi_types.UUID `json:"location_id"`
+	RowCount    *int                `json:"row_count"`
+	Status      ExportStatus        `json:"status"`
+	TimeFrom    string              `json:"time_from"`
+	TimeTo      string              `json:"time_to"`
+}
+
+// ExportStatus defines model for ExportStatus.
+type ExportStatus string
+
 // FieldOption defines model for FieldOption.
 type FieldOption struct {
 	Label   string `json:"label"`
@@ -4819,6 +4925,16 @@ type EntityHistoryRestoreParams struct {
 	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
 }
 
+// ExportsCreateExportParams defines parameters for ExportsCreateExport.
+type ExportsCreateExportParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
+// ExportsGetExportParams defines parameters for ExportsGetExport.
+type ExportsGetExportParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
 // IncidentsListIncidentsParams defines parameters for IncidentsListIncidents.
 type IncidentsListIncidentsParams struct {
 	Skip        *int                `form:"skip,omitempty" json:"skip,omitempty"`
@@ -5419,6 +5535,9 @@ type DevicesCreateDeviceJSONRequestBody = DeviceCreate
 
 // DevicesUpdateDeviceJSONRequestBody defines body for DevicesUpdateDevice for application/json ContentType.
 type DevicesUpdateDeviceJSONRequestBody = DeviceUpdate
+
+// ExportsCreateExportJSONRequestBody defines body for ExportsCreateExport for application/json ContentType.
+type ExportsCreateExportJSONRequestBody = ExportCreate
 
 // IncidentsCreateIncidentJSONRequestBody defines body for IncidentsCreateIncident for application/json ContentType.
 type IncidentsCreateIncidentJSONRequestBody = IncidentCreate
@@ -6849,6 +6968,14 @@ type ClientInterface interface {
 
 	// EntityHistoryRestore request
 	EntityHistoryRestore(ctx context.Context, groupId openapi_types.UUID, params *EntityHistoryRestoreParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ExportsCreateExportWithBody request with any body
+	ExportsCreateExportWithBody(ctx context.Context, params *ExportsCreateExportParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	ExportsCreateExport(ctx context.Context, params *ExportsCreateExportParams, body ExportsCreateExportJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ExportsGetExport request
+	ExportsGetExport(ctx context.Context, exportId openapi_types.UUID, params *ExportsGetExportParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// IncidentsListIncidents request
 	IncidentsListIncidents(ctx context.Context, params *IncidentsListIncidentsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -9824,6 +9951,42 @@ func (c *Client) EntityHistoryListRecent(ctx context.Context, params *EntityHist
 
 func (c *Client) EntityHistoryRestore(ctx context.Context, groupId openapi_types.UUID, params *EntityHistoryRestoreParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewEntityHistoryRestoreRequest(c.Server, groupId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ExportsCreateExportWithBody(ctx context.Context, params *ExportsCreateExportParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewExportsCreateExportRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ExportsCreateExport(ctx context.Context, params *ExportsCreateExportParams, body ExportsCreateExportJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewExportsCreateExportRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ExportsGetExport(ctx context.Context, exportId openapi_types.UUID, params *ExportsGetExportParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewExportsGetExportRequest(c.Server, exportId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -22140,6 +22303,114 @@ func NewEntityHistoryRestoreRequest(server string, groupId openapi_types.UUID, p
 	return req, nil
 }
 
+// NewExportsCreateExportRequest calls the generic ExportsCreateExport builder with application/json body
+func NewExportsCreateExportRequest(server string, params *ExportsCreateExportParams, body ExportsCreateExportJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewExportsCreateExportRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewExportsCreateExportRequestWithBody generates requests for ExportsCreateExport with any type of body
+func NewExportsCreateExportRequestWithBody(server string, params *ExportsCreateExportParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/exports")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
+// NewExportsGetExportRequest generates requests for ExportsGetExport
+func NewExportsGetExportRequest(server string, exportId openapi_types.UUID, params *ExportsGetExportParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "export_id", exportId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/exports/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
 // NewIncidentsListIncidentsRequest generates requests for IncidentsListIncidents
 func NewIncidentsListIncidentsRequest(server string, params *IncidentsListIncidentsParams) (*http.Request, error) {
 	var err error
@@ -27637,6 +27908,14 @@ type ClientWithResponsesInterface interface {
 	// EntityHistoryRestoreWithResponse request
 	EntityHistoryRestoreWithResponse(ctx context.Context, groupId openapi_types.UUID, params *EntityHistoryRestoreParams, reqEditors ...RequestEditorFn) (*EntityHistoryRestoreResponse, error)
 
+	// ExportsCreateExportWithBodyWithResponse request with any body
+	ExportsCreateExportWithBodyWithResponse(ctx context.Context, params *ExportsCreateExportParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ExportsCreateExportResponse, error)
+
+	ExportsCreateExportWithResponse(ctx context.Context, params *ExportsCreateExportParams, body ExportsCreateExportJSONRequestBody, reqEditors ...RequestEditorFn) (*ExportsCreateExportResponse, error)
+
+	// ExportsGetExportWithResponse request
+	ExportsGetExportWithResponse(ctx context.Context, exportId openapi_types.UUID, params *ExportsGetExportParams, reqEditors ...RequestEditorFn) (*ExportsGetExportResponse, error)
+
 	// IncidentsListIncidentsWithResponse request
 	IncidentsListIncidentsWithResponse(ctx context.Context, params *IncidentsListIncidentsParams, reqEditors ...RequestEditorFn) (*IncidentsListIncidentsResponse, error)
 
@@ -31937,6 +32216,52 @@ func (r EntityHistoryRestoreResponse) StatusCode() int {
 	return 0
 }
 
+type ExportsCreateExportResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON202      *ExportJobPublic
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r ExportsCreateExportResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ExportsCreateExportResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ExportsGetExportResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ExportJobPublic
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r ExportsGetExportResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ExportsGetExportResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type IncidentsListIncidentsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -35856,6 +36181,32 @@ func (c *ClientWithResponses) EntityHistoryRestoreWithResponse(ctx context.Conte
 		return nil, err
 	}
 	return ParseEntityHistoryRestoreResponse(rsp)
+}
+
+// ExportsCreateExportWithBodyWithResponse request with arbitrary body returning *ExportsCreateExportResponse
+func (c *ClientWithResponses) ExportsCreateExportWithBodyWithResponse(ctx context.Context, params *ExportsCreateExportParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ExportsCreateExportResponse, error) {
+	rsp, err := c.ExportsCreateExportWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseExportsCreateExportResponse(rsp)
+}
+
+func (c *ClientWithResponses) ExportsCreateExportWithResponse(ctx context.Context, params *ExportsCreateExportParams, body ExportsCreateExportJSONRequestBody, reqEditors ...RequestEditorFn) (*ExportsCreateExportResponse, error) {
+	rsp, err := c.ExportsCreateExport(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseExportsCreateExportResponse(rsp)
+}
+
+// ExportsGetExportWithResponse request returning *ExportsGetExportResponse
+func (c *ClientWithResponses) ExportsGetExportWithResponse(ctx context.Context, exportId openapi_types.UUID, params *ExportsGetExportParams, reqEditors ...RequestEditorFn) (*ExportsGetExportResponse, error) {
+	rsp, err := c.ExportsGetExport(ctx, exportId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseExportsGetExportResponse(rsp)
 }
 
 // IncidentsListIncidentsWithResponse request returning *IncidentsListIncidentsResponse
@@ -42479,6 +42830,72 @@ func ParseEntityHistoryRestoreResponse(rsp *http.Response) (*EntityHistoryRestor
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest RestoreResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseExportsCreateExportResponse parses an HTTP response from a ExportsCreateExportWithResponse call
+func ParseExportsCreateExportResponse(rsp *http.Response) (*ExportsCreateExportResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ExportsCreateExportResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest ExportJobPublic
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseExportsGetExportResponse parses an HTTP response from a ExportsGetExportWithResponse call
+func ParseExportsGetExportResponse(rsp *http.Response) (*ExportsGetExportResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ExportsGetExportResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ExportJobPublic
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

@@ -11,7 +11,7 @@ output-options:
   # this list to emit command groups only for operations whose primary tag is
   # here. Keep it in step with `publicGroups` in internal/platform/wire.go.
   include-tags:
-    # The 23 public command groups.
+    # The 24 public command groups.
     - agents
     - ai-config
     - ai-providers
@@ -24,6 +24,7 @@ output-options:
     - device-groups
     - devices
     - entity-history
+    - exports
     - incidents
     - inspection-profiles
     - jetson-nano
