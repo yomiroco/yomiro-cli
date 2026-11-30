@@ -20,7 +20,8 @@ import (
 )
 
 const (
-	HTTPBearerScopes = "HTTPBearer.Scopes"
+	ApiKeyScopes = "apiKey.Scopes"
+	Auth0Scopes  = "auth0.Scopes"
 )
 
 // Defines values for AIProviderType.

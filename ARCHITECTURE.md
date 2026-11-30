@@ -51,13 +51,19 @@ Only a small **allowlist** of generated groups is actually exposed (see
 ## 2. Codegen pipeline (`make cli-codegen`)
 
 Regenerate when the **backend API changes**. The target lives in the root
-[`Makefile`](../Makefile) (`cli-codegen`) and runs four steps:
+[`Makefile`](../Makefile) (`cli-codegen`) and runs five steps:
 
 1. **Export the spec** — `cd backend && PYTHONPATH=. uv run python -m
-   app.scripts.export_openapi > openapi.json`. Produces `backend/openapi.json`.
+   app.scripts.export_openapi > openapi.json`. Produces `backend/openapi.json`, the one
+   tracked spec (the frontend client generates from it too).
 
-2. **Generate the typed client** — `cd cli && oapi-codegen --config oapi.yaml
-   --exclude-operation-ids=images-reprocess_camera_image ../backend/openapi.json`.
+2. **Derive the public spec** — `export_openapi --public --from openapi.json >
+   openapi.public.json`: internal tags (`test-helpers`, `private`, `impersonate`, `demo`)
+   dropped, per-operation `security` + `x-yomiro-scope`, real `servers`. Untracked
+   (gitignored); the CLI generates from it because its code is mirrored publicly.
+
+3. **Generate the typed client** — `cd cli && oapi-codegen --config oapi.yaml
+   --exclude-operation-ids=images-reprocess_camera_image ../backend/openapi.public.json`.
    Writes `internal/platform/client/client.gen.go` (models + a
    `ClientWithResponses` with one `<OpID>WithResponse` method per operation). Config
    is [`cli/oapi.yaml`](oapi.yaml). Its `output-options.include-tags` is **the one
@@ -72,10 +78,10 @@ Regenerate when the **backend API changes**. The target lives in the root
    > `oapi.yaml`. See the note in `oapi.yaml`. If a *new* operation breaks codegen,
    > either fix the route or add it to this exclude list.
 
-3. **Generate the command trees** — `cd cli && go run ./cmd/gen-platform-cmds
-   oapi.yaml ../backend/openapi.json ./internal/platform/generated`. See below.
+4. **Generate the command trees** — `cd cli && go run ./cmd/gen-platform-cmds
+   oapi.yaml ../backend/openapi.public.json ./internal/platform/generated`. See below.
 
-4. **fmt + vet** — `go fmt ./internal/platform/...` then `go vet ./internal/platform/...`.
+5. **fmt + vet** — `go fmt ./internal/platform/...` then `go vet ./internal/platform/...`.
 
 ### What `gen-platform-cmds` does
 
