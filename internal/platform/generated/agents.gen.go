@@ -374,25 +374,13 @@ func NewAgentsCmd(getClient func() *client.ClientWithResponses) *cobra.Command {
 	}
 
 	{
-		var params client.AgentsSyncHeartbeatMdParams
 		cmd := &cobra.Command{
-			Use:   "sync-heartbeat-md <configId>",
+			Use:   "sync-heartbeat-md",
 			Short: "Sync Heartbeat Md",
-			Args:  cobra.ExactArgs(1),
 			RunE: func(cmd *cobra.Command, args []string) error {
-				ctx := cmd.Context()
-				_arg0, err := uuid.Parse(args[0])
-				if err != nil {
-					return fmt.Errorf("path arg <configId>: %w", err)
-				}
-				resp, err := getClient().AgentsSyncHeartbeatMdWithResponse(ctx, _arg0, &params)
-				if err != nil {
-					return err
-				}
-				return output.RenderResponse(cmd, resp)
+				return fmt.Errorf("operation AgentsSyncHeartbeatMd is not exposed by the generated client (multipart body or unsupported schema); use the platform UI or REST directly")
 			},
 		}
-		bindings.DefineQueryFlags(cmd, &params)
 		root.AddCommand(cmd)
 	}
 

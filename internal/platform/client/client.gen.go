@@ -4608,8 +4608,8 @@ type ClientInterface interface {
 	// AgentsExportHeartbeatMd request
 	AgentsExportHeartbeatMd(ctx context.Context, configId openapi_types.UUID, params *AgentsExportHeartbeatMdParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// AgentsSyncHeartbeatMd request
-	AgentsSyncHeartbeatMd(ctx context.Context, configId openapi_types.UUID, params *AgentsSyncHeartbeatMdParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// AgentsSyncHeartbeatMdWithBody request with any body
+	AgentsSyncHeartbeatMdWithBody(ctx context.Context, configId openapi_types.UUID, params *AgentsSyncHeartbeatMdParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AgentsListHooks request
 	AgentsListHooks(ctx context.Context, configId openapi_types.UUID, params *AgentsListHooksParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -5543,8 +5543,8 @@ func (c *Client) AgentsExportHeartbeatMd(ctx context.Context, configId openapi_t
 	return c.Client.Do(req)
 }
 
-func (c *Client) AgentsSyncHeartbeatMd(ctx context.Context, configId openapi_types.UUID, params *AgentsSyncHeartbeatMdParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewAgentsSyncHeartbeatMdRequest(c.Server, configId, params)
+func (c *Client) AgentsSyncHeartbeatMdWithBody(ctx context.Context, configId openapi_types.UUID, params *AgentsSyncHeartbeatMdParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAgentsSyncHeartbeatMdRequestWithBody(c.Server, configId, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -9512,8 +9512,8 @@ func NewAgentsExportHeartbeatMdRequest(server string, configId openapi_types.UUI
 	return req, nil
 }
 
-// NewAgentsSyncHeartbeatMdRequest generates requests for AgentsSyncHeartbeatMd
-func NewAgentsSyncHeartbeatMdRequest(server string, configId openapi_types.UUID, params *AgentsSyncHeartbeatMdParams) (*http.Request, error) {
+// NewAgentsSyncHeartbeatMdRequestWithBody generates requests for AgentsSyncHeartbeatMd with any type of body
+func NewAgentsSyncHeartbeatMdRequestWithBody(server string, configId openapi_types.UUID, params *AgentsSyncHeartbeatMdParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -9538,10 +9538,12 @@ func NewAgentsSyncHeartbeatMdRequest(server string, configId openapi_types.UUID,
 		return nil, err
 	}
 
-	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	req, err := http.NewRequest("POST", queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	if params != nil {
 
@@ -23669,8 +23671,8 @@ type ClientWithResponsesInterface interface {
 	// AgentsExportHeartbeatMdWithResponse request
 	AgentsExportHeartbeatMdWithResponse(ctx context.Context, configId openapi_types.UUID, params *AgentsExportHeartbeatMdParams, reqEditors ...RequestEditorFn) (*AgentsExportHeartbeatMdResponse, error)
 
-	// AgentsSyncHeartbeatMdWithResponse request
-	AgentsSyncHeartbeatMdWithResponse(ctx context.Context, configId openapi_types.UUID, params *AgentsSyncHeartbeatMdParams, reqEditors ...RequestEditorFn) (*AgentsSyncHeartbeatMdResponse, error)
+	// AgentsSyncHeartbeatMdWithBodyWithResponse request with any body
+	AgentsSyncHeartbeatMdWithBodyWithResponse(ctx context.Context, configId openapi_types.UUID, params *AgentsSyncHeartbeatMdParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AgentsSyncHeartbeatMdResponse, error)
 
 	// AgentsListHooksWithResponse request
 	AgentsListHooksWithResponse(ctx context.Context, configId openapi_types.UUID, params *AgentsListHooksParams, reqEditors ...RequestEditorFn) (*AgentsListHooksResponse, error)
@@ -24640,7 +24642,6 @@ func (r AgentsCreateHeartbeatTaskResponse) StatusCode() int {
 type AgentsExportHeartbeatMdResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
-	JSON200      *interface{}
 	JSON422      *HTTPValidationError
 }
 
@@ -29999,9 +30000,9 @@ func (c *ClientWithResponses) AgentsExportHeartbeatMdWithResponse(ctx context.Co
 	return ParseAgentsExportHeartbeatMdResponse(rsp)
 }
 
-// AgentsSyncHeartbeatMdWithResponse request returning *AgentsSyncHeartbeatMdResponse
-func (c *ClientWithResponses) AgentsSyncHeartbeatMdWithResponse(ctx context.Context, configId openapi_types.UUID, params *AgentsSyncHeartbeatMdParams, reqEditors ...RequestEditorFn) (*AgentsSyncHeartbeatMdResponse, error) {
-	rsp, err := c.AgentsSyncHeartbeatMd(ctx, configId, params, reqEditors...)
+// AgentsSyncHeartbeatMdWithBodyWithResponse request with arbitrary body returning *AgentsSyncHeartbeatMdResponse
+func (c *ClientWithResponses) AgentsSyncHeartbeatMdWithBodyWithResponse(ctx context.Context, configId openapi_types.UUID, params *AgentsSyncHeartbeatMdParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AgentsSyncHeartbeatMdResponse, error) {
+	rsp, err := c.AgentsSyncHeartbeatMdWithBody(ctx, configId, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -32772,13 +32773,6 @@ func ParseAgentsExportHeartbeatMdResponse(rsp *http.Response) (*AgentsExportHear
 	}
 
 	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest interface{}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest HTTPValidationError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
