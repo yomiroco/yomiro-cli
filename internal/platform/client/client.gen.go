@@ -325,19 +325,61 @@ func (e ExecutionTier) Valid() bool {
 
 // Defines values for HookSecurityMode.
 const (
-	ApprovalRequired HookSecurityMode = "approval_required"
-	Auto             HookSecurityMode = "auto"
-	Notify           HookSecurityMode = "notify"
+	HookSecurityModeApprovalRequired HookSecurityMode = "approval_required"
+	HookSecurityModeAuto             HookSecurityMode = "auto"
+	HookSecurityModeNotify           HookSecurityMode = "notify"
 )
 
 // Valid indicates whether the value is a known member of the HookSecurityMode enum.
 func (e HookSecurityMode) Valid() bool {
 	switch e {
-	case ApprovalRequired:
+	case HookSecurityModeApprovalRequired:
 		return true
-	case Auto:
+	case HookSecurityModeAuto:
 		return true
-	case Notify:
+	case HookSecurityModeNotify:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for InvestigationStatus.
+const (
+	Completed InvestigationStatus = "completed"
+	Failed    InvestigationStatus = "failed"
+	Queued    InvestigationStatus = "queued"
+	Running   InvestigationStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the InvestigationStatus enum.
+func (e InvestigationStatus) Valid() bool {
+	switch e {
+	case Completed:
+		return true
+	case Failed:
+		return true
+	case Queued:
+		return true
+	case Running:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for InvestigationTrigger.
+const (
+	InvestigationTriggerAuto   InvestigationTrigger = "auto"
+	InvestigationTriggerManual InvestigationTrigger = "manual"
+)
+
+// Valid indicates whether the value is a known member of the InvestigationTrigger enum.
+func (e InvestigationTrigger) Valid() bool {
+	switch e {
+	case InvestigationTriggerAuto:
+		return true
+	case InvestigationTriggerManual:
 		return true
 	default:
 		return false
@@ -1100,6 +1142,9 @@ type AlertEventsPublic struct {
 
 // AlertRuleCreate Properties to receive on alert rule creation.
 type AlertRuleCreate struct {
+	// AutoInvestigate When the rule opens an incident, an agent investigates it and attaches a report
+	AutoInvestigate *bool `json:"auto_investigate,omitempty"`
+
 	// ComparisonOp Comparison operator (gt/gte/lt/lte/eq/neq)
 	ComparisonOp *string                   `json:"comparison_op,omitempty"`
 	Condition    AlertRuleCreate_Condition `json:"condition"`
@@ -1157,6 +1202,9 @@ type AlertRulePreviewRequest_Condition struct {
 
 // AlertRulePublic Public schema for alert rule responses.
 type AlertRulePublic struct {
+	// AutoInvestigate When the rule opens an incident, an agent investigates it and attaches a report
+	AutoInvestigate *bool `json:"auto_investigate,omitempty"`
+
 	// ComparisonOp Comparison operator (gt/gte/lt/lte/eq/neq)
 	ComparisonOp *string                   `json:"comparison_op,omitempty"`
 	Condition    AlertRulePublic_Condition `json:"condition"`
@@ -1198,6 +1246,7 @@ type AlertRulePublic_Condition struct {
 
 // AlertRuleUpdate Properties to receive on alert rule update.
 type AlertRuleUpdate struct {
+	AutoInvestigate           *bool                      `json:"auto_investigate,omitempty"`
 	ComparisonOp              *string                    `json:"comparison_op,omitempty"`
 	Condition                 *AlertRuleUpdate_Condition `json:"condition,omitempty"`
 	Description               *string                    `json:"description,omitempty"`
@@ -2555,6 +2604,27 @@ type InspectionScorecard struct {
 	Unreviewed        int      `json:"unreviewed"`
 }
 
+// InvestigationPublic defines model for InvestigationPublic.
+type InvestigationPublic struct {
+	AgentSessionId *openapi_types.UUID     `json:"agent_session_id"`
+	AlertEventId   *openapi_types.UUID     `json:"alert_event_id"`
+	CompletedAt    *string                 `json:"completed_at"`
+	CreatedAt      string                  `json:"created_at"`
+	Error          *string                 `json:"error"`
+	Id             openapi_types.UUID      `json:"id"`
+	IncidentId     openapi_types.UUID      `json:"incident_id"`
+	Report         *map[string]interface{} `json:"report"`
+	RequestedById  *openapi_types.UUID     `json:"requested_by_id"`
+	Status         InvestigationStatus     `json:"status"`
+	Trigger        InvestigationTrigger    `json:"trigger"`
+}
+
+// InvestigationStatus defines model for InvestigationStatus.
+type InvestigationStatus string
+
+// InvestigationTrigger defines model for InvestigationTrigger.
+type InvestigationTrigger string
+
 // JetsonNanoConfigPublic Public schema for Jetson Nano config responses.
 type JetsonNanoConfigPublic struct {
 	// AudioCameras Cameras whose stream carries audio, from the heartbeat. Null: the device hasn't said.
@@ -3568,6 +3638,11 @@ type AlertsAcknowledgeAlertEventParams struct {
 	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
 }
 
+// AlertsInvestigateAlertEventParams defines parameters for AlertsInvestigateAlertEvent.
+type AlertsInvestigateAlertEventParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
 // AlertsListAlertRulesParams defines parameters for AlertsListAlertRules.
 type AlertsListAlertRulesParams struct {
 	Skip        *int    `form:"skip,omitempty" json:"skip,omitempty"`
@@ -4341,6 +4416,16 @@ type IncidentsUnlinkDeviceFromIncidentParams struct {
 
 // IncidentsLinkDeviceToIncidentParams defines parameters for IncidentsLinkDeviceToIncident.
 type IncidentsLinkDeviceToIncidentParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
+// IncidentsListInvestigationsParams defines parameters for IncidentsListInvestigations.
+type IncidentsListInvestigationsParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
+// IncidentsCreateInvestigationParams defines parameters for IncidentsCreateInvestigation.
+type IncidentsCreateInvestigationParams struct {
 	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
 }
 
@@ -5653,6 +5738,9 @@ type ClientInterface interface {
 	// AlertsAcknowledgeAlertEvent request
 	AlertsAcknowledgeAlertEvent(ctx context.Context, eventId openapi_types.UUID, params *AlertsAcknowledgeAlertEventParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// AlertsInvestigateAlertEvent request
+	AlertsInvestigateAlertEvent(ctx context.Context, eventId openapi_types.UUID, params *AlertsInvestigateAlertEventParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// AlertsListAlertRules request
 	AlertsListAlertRules(ctx context.Context, params *AlertsListAlertRulesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -6144,6 +6232,12 @@ type ClientInterface interface {
 
 	// IncidentsLinkDeviceToIncident request
 	IncidentsLinkDeviceToIncident(ctx context.Context, incidentId openapi_types.UUID, deviceId openapi_types.UUID, params *IncidentsLinkDeviceToIncidentParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// IncidentsListInvestigations request
+	IncidentsListInvestigations(ctx context.Context, incidentId openapi_types.UUID, params *IncidentsListInvestigationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// IncidentsCreateInvestigation request
+	IncidentsCreateInvestigation(ctx context.Context, incidentId openapi_types.UUID, params *IncidentsCreateInvestigationParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// IncidentsListIncidentNotes request
 	IncidentsListIncidentNotes(ctx context.Context, incidentId openapi_types.UUID, params *IncidentsListIncidentNotesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -6882,6 +6976,18 @@ func (c *Client) AlertsGetAlertEvent(ctx context.Context, eventId openapi_types.
 
 func (c *Client) AlertsAcknowledgeAlertEvent(ctx context.Context, eventId openapi_types.UUID, params *AlertsAcknowledgeAlertEventParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAlertsAcknowledgeAlertEventRequest(c.Server, eventId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AlertsInvestigateAlertEvent(ctx context.Context, eventId openapi_types.UUID, params *AlertsInvestigateAlertEventParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAlertsInvestigateAlertEventRequest(c.Server, eventId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -9006,6 +9112,30 @@ func (c *Client) IncidentsUnlinkDeviceFromIncident(ctx context.Context, incident
 
 func (c *Client) IncidentsLinkDeviceToIncident(ctx context.Context, incidentId openapi_types.UUID, deviceId openapi_types.UUID, params *IncidentsLinkDeviceToIncidentParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewIncidentsLinkDeviceToIncidentRequest(c.Server, incidentId, deviceId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) IncidentsListInvestigations(ctx context.Context, incidentId openapi_types.UUID, params *IncidentsListInvestigationsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewIncidentsListInvestigationsRequest(c.Server, incidentId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) IncidentsCreateInvestigation(ctx context.Context, incidentId openapi_types.UUID, params *IncidentsCreateInvestigationParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewIncidentsCreateInvestigationRequest(c.Server, incidentId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -12011,6 +12141,57 @@ func NewAlertsAcknowledgeAlertEventRequest(server string, eventId openapi_types.
 	}
 
 	operationPath := fmt.Sprintf("/api/v1/alerts/events/%s/acknowledge", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
+// NewAlertsInvestigateAlertEventRequest generates requests for AlertsInvestigateAlertEvent
+func NewAlertsInvestigateAlertEventRequest(server string, eventId openapi_types.UUID, params *AlertsInvestigateAlertEventParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "event_id", eventId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/alerts/events/%s/investigate", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -20976,6 +21157,108 @@ func NewIncidentsLinkDeviceToIncidentRequest(server string, incidentId openapi_t
 	return req, nil
 }
 
+// NewIncidentsListInvestigationsRequest generates requests for IncidentsListInvestigations
+func NewIncidentsListInvestigationsRequest(server string, incidentId openapi_types.UUID, params *IncidentsListInvestigationsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "incident_id", incidentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/incidents/%s/investigations", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
+// NewIncidentsCreateInvestigationRequest generates requests for IncidentsCreateInvestigation
+func NewIncidentsCreateInvestigationRequest(server string, incidentId openapi_types.UUID, params *IncidentsCreateInvestigationParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "incident_id", incidentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/incidents/%s/investigations", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
 // NewIncidentsListIncidentNotesRequest generates requests for IncidentsListIncidentNotes
 func NewIncidentsListIncidentNotesRequest(server string, incidentId openapi_types.UUID, params *IncidentsListIncidentNotesParams) (*http.Request, error) {
 	var err error
@@ -25072,6 +25355,9 @@ type ClientWithResponsesInterface interface {
 	// AlertsAcknowledgeAlertEventWithResponse request
 	AlertsAcknowledgeAlertEventWithResponse(ctx context.Context, eventId openapi_types.UUID, params *AlertsAcknowledgeAlertEventParams, reqEditors ...RequestEditorFn) (*AlertsAcknowledgeAlertEventResponse, error)
 
+	// AlertsInvestigateAlertEventWithResponse request
+	AlertsInvestigateAlertEventWithResponse(ctx context.Context, eventId openapi_types.UUID, params *AlertsInvestigateAlertEventParams, reqEditors ...RequestEditorFn) (*AlertsInvestigateAlertEventResponse, error)
+
 	// AlertsListAlertRulesWithResponse request
 	AlertsListAlertRulesWithResponse(ctx context.Context, params *AlertsListAlertRulesParams, reqEditors ...RequestEditorFn) (*AlertsListAlertRulesResponse, error)
 
@@ -25563,6 +25849,12 @@ type ClientWithResponsesInterface interface {
 
 	// IncidentsLinkDeviceToIncidentWithResponse request
 	IncidentsLinkDeviceToIncidentWithResponse(ctx context.Context, incidentId openapi_types.UUID, deviceId openapi_types.UUID, params *IncidentsLinkDeviceToIncidentParams, reqEditors ...RequestEditorFn) (*IncidentsLinkDeviceToIncidentResponse, error)
+
+	// IncidentsListInvestigationsWithResponse request
+	IncidentsListInvestigationsWithResponse(ctx context.Context, incidentId openapi_types.UUID, params *IncidentsListInvestigationsParams, reqEditors ...RequestEditorFn) (*IncidentsListInvestigationsResponse, error)
+
+	// IncidentsCreateInvestigationWithResponse request
+	IncidentsCreateInvestigationWithResponse(ctx context.Context, incidentId openapi_types.UUID, params *IncidentsCreateInvestigationParams, reqEditors ...RequestEditorFn) (*IncidentsCreateInvestigationResponse, error)
 
 	// IncidentsListIncidentNotesWithResponse request
 	IncidentsListIncidentNotesWithResponse(ctx context.Context, incidentId openapi_types.UUID, params *IncidentsListIncidentNotesParams, reqEditors ...RequestEditorFn) (*IncidentsListIncidentNotesResponse, error)
@@ -26563,6 +26855,29 @@ func (r AlertsAcknowledgeAlertEventResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r AlertsAcknowledgeAlertEventResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AlertsInvestigateAlertEventResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *InvestigationPublic
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r AlertsInvestigateAlertEventResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AlertsInvestigateAlertEventResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -29742,6 +30057,52 @@ func (r IncidentsLinkDeviceToIncidentResponse) StatusCode() int {
 	return 0
 }
 
+type IncidentsListInvestigationsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *[]InvestigationPublic
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r IncidentsListInvestigationsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r IncidentsListInvestigationsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type IncidentsCreateInvestigationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *InvestigationPublic
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r IncidentsCreateInvestigationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r IncidentsCreateInvestigationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type IncidentsListIncidentNotesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -31721,6 +32082,15 @@ func (c *ClientWithResponses) AlertsAcknowledgeAlertEventWithResponse(ctx contex
 	return ParseAlertsAcknowledgeAlertEventResponse(rsp)
 }
 
+// AlertsInvestigateAlertEventWithResponse request returning *AlertsInvestigateAlertEventResponse
+func (c *ClientWithResponses) AlertsInvestigateAlertEventWithResponse(ctx context.Context, eventId openapi_types.UUID, params *AlertsInvestigateAlertEventParams, reqEditors ...RequestEditorFn) (*AlertsInvestigateAlertEventResponse, error) {
+	rsp, err := c.AlertsInvestigateAlertEvent(ctx, eventId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAlertsInvestigateAlertEventResponse(rsp)
+}
+
 // AlertsListAlertRulesWithResponse request returning *AlertsListAlertRulesResponse
 func (c *ClientWithResponses) AlertsListAlertRulesWithResponse(ctx context.Context, params *AlertsListAlertRulesParams, reqEditors ...RequestEditorFn) (*AlertsListAlertRulesResponse, error) {
 	rsp, err := c.AlertsListAlertRules(ctx, params, reqEditors...)
@@ -33273,6 +33643,24 @@ func (c *ClientWithResponses) IncidentsLinkDeviceToIncidentWithResponse(ctx cont
 		return nil, err
 	}
 	return ParseIncidentsLinkDeviceToIncidentResponse(rsp)
+}
+
+// IncidentsListInvestigationsWithResponse request returning *IncidentsListInvestigationsResponse
+func (c *ClientWithResponses) IncidentsListInvestigationsWithResponse(ctx context.Context, incidentId openapi_types.UUID, params *IncidentsListInvestigationsParams, reqEditors ...RequestEditorFn) (*IncidentsListInvestigationsResponse, error) {
+	rsp, err := c.IncidentsListInvestigations(ctx, incidentId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseIncidentsListInvestigationsResponse(rsp)
+}
+
+// IncidentsCreateInvestigationWithResponse request returning *IncidentsCreateInvestigationResponse
+func (c *ClientWithResponses) IncidentsCreateInvestigationWithResponse(ctx context.Context, incidentId openapi_types.UUID, params *IncidentsCreateInvestigationParams, reqEditors ...RequestEditorFn) (*IncidentsCreateInvestigationResponse, error) {
+	rsp, err := c.IncidentsCreateInvestigation(ctx, incidentId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseIncidentsCreateInvestigationResponse(rsp)
 }
 
 // IncidentsListIncidentNotesWithResponse request returning *IncidentsListIncidentNotesResponse
@@ -35106,6 +35494,39 @@ func ParseAlertsAcknowledgeAlertEventResponse(rsp *http.Response) (*AlertsAcknow
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAlertsInvestigateAlertEventResponse parses an HTTP response from a AlertsInvestigateAlertEventWithResponse call
+func ParseAlertsInvestigateAlertEventResponse(rsp *http.Response) (*AlertsInvestigateAlertEventResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AlertsInvestigateAlertEventResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest InvestigationPublic
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest HTTPValidationError
@@ -39634,6 +40055,72 @@ func ParseIncidentsLinkDeviceToIncidentResponse(rsp *http.Response) (*IncidentsL
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseIncidentsListInvestigationsResponse parses an HTTP response from a IncidentsListInvestigationsWithResponse call
+func ParseIncidentsListInvestigationsResponse(rsp *http.Response) (*IncidentsListInvestigationsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &IncidentsListInvestigationsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []InvestigationPublic
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseIncidentsCreateInvestigationResponse parses an HTTP response from a IncidentsCreateInvestigationWithResponse call
+func ParseIncidentsCreateInvestigationResponse(rsp *http.Response) (*IncidentsCreateInvestigationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &IncidentsCreateInvestigationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest InvestigationPublic
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest HTTPValidationError

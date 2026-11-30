@@ -93,6 +93,29 @@ func NewIncidentsCmd(getClient func() *client.ClientWithResponses) *cobra.Comman
 	}
 
 	{
+		var params client.IncidentsCreateInvestigationParams
+		cmd := &cobra.Command{
+			Use:   "create-investigation <incidentId>",
+			Short: "Create Investigation",
+			Args:  cobra.ExactArgs(1),
+			RunE: func(cmd *cobra.Command, args []string) error {
+				ctx := cmd.Context()
+				_arg0, err := uuid.Parse(args[0])
+				if err != nil {
+					return fmt.Errorf("path arg <incidentId>: %w", err)
+				}
+				resp, err := getClient().IncidentsCreateInvestigationWithResponse(ctx, _arg0, &params)
+				if err != nil {
+					return err
+				}
+				return output.RenderResponse(cmd, resp)
+			},
+		}
+		bindings.DefineQueryFlags(cmd, &params)
+		root.AddCommand(cmd)
+	}
+
+	{
 		var params client.IncidentsDeleteIncidentParams
 		cmd := &cobra.Command{
 			Use:   "delete <incidentId>",
@@ -223,6 +246,29 @@ func NewIncidentsCmd(getClient func() *client.ClientWithResponses) *cobra.Comman
 			RunE: func(cmd *cobra.Command, args []string) error {
 				ctx := cmd.Context()
 				resp, err := getClient().IncidentsListIncidentsWithResponse(ctx, &params)
+				if err != nil {
+					return err
+				}
+				return output.RenderResponse(cmd, resp)
+			},
+		}
+		bindings.DefineQueryFlags(cmd, &params)
+		root.AddCommand(cmd)
+	}
+
+	{
+		var params client.IncidentsListInvestigationsParams
+		cmd := &cobra.Command{
+			Use:   "list-investigations <incidentId>",
+			Short: "List Investigations",
+			Args:  cobra.ExactArgs(1),
+			RunE: func(cmd *cobra.Command, args []string) error {
+				ctx := cmd.Context()
+				_arg0, err := uuid.Parse(args[0])
+				if err != nil {
+					return fmt.Errorf("path arg <incidentId>: %w", err)
+				}
+				resp, err := getClient().IncidentsListInvestigationsWithResponse(ctx, _arg0, &params)
 				if err != nil {
 					return err
 				}
