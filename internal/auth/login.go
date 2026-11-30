@@ -84,7 +84,7 @@ revoked, or replaced with a higher-privilege set in the platform UI.`,
 			// (rather than discovering 403s mid-session).
 			fmt.Fprintf(out, "\n  Minting API key with scopes: %s\n", strings.Join(scopes, ", "))
 			if frontend := frontendFromAPI(effectiveAPIURL); frontend != "" {
-				fmt.Fprintf(out, "  (override with --scopes, or manage existing keys at %s/settings/api-keys)\n", frontend)
+				fmt.Fprintf(out, "  (override with --scopes, or manage existing keys at %s/settings/integrations/api-keys)\n", frontend)
 			} else {
 				fmt.Fprintln(out, "  (override with --scopes)")
 			}

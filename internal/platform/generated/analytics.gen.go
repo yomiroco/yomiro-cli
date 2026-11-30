@@ -19,24 +19,6 @@ func NewAnalyticsCmd(getClient func() *client.ClientWithResponses) *cobra.Comman
 	}
 
 	{
-		var params client.AnalyticsGetAnalyticsSummaryParams
-		cmd := &cobra.Command{
-			Use:   "get-summary",
-			Short: "Get Analytics Summary",
-			RunE: func(cmd *cobra.Command, args []string) error {
-				ctx := cmd.Context()
-				resp, err := getClient().AnalyticsGetAnalyticsSummaryWithResponse(ctx, &params)
-				if err != nil {
-					return err
-				}
-				return output.RenderResponse(cmd, resp)
-			},
-		}
-		bindings.DefineQueryFlags(cmd, &params)
-		root.AddCommand(cmd)
-	}
-
-	{
 		var params client.AnalyticsGetDashboardStatsParams
 		cmd := &cobra.Command{
 			Use:   "get-dashboard-stats",
@@ -44,96 +26,6 @@ func NewAnalyticsCmd(getClient func() *client.ClientWithResponses) *cobra.Comman
 			RunE: func(cmd *cobra.Command, args []string) error {
 				ctx := cmd.Context()
 				resp, err := getClient().AnalyticsGetDashboardStatsWithResponse(ctx, &params)
-				if err != nil {
-					return err
-				}
-				return output.RenderResponse(cmd, resp)
-			},
-		}
-		bindings.DefineQueryFlags(cmd, &params)
-		root.AddCommand(cmd)
-	}
-
-	{
-		var params client.AnalyticsGetDetectionTrendsParams
-		cmd := &cobra.Command{
-			Use:   "get-detection-trends",
-			Short: "Get Detection Trends",
-			RunE: func(cmd *cobra.Command, args []string) error {
-				ctx := cmd.Context()
-				resp, err := getClient().AnalyticsGetDetectionTrendsWithResponse(ctx, &params)
-				if err != nil {
-					return err
-				}
-				return output.RenderResponse(cmd, resp)
-			},
-		}
-		bindings.DefineQueryFlags(cmd, &params)
-		root.AddCommand(cmd)
-	}
-
-	{
-		var params client.AnalyticsGetDetectionTypesParams
-		cmd := &cobra.Command{
-			Use:   "get-detection-types",
-			Short: "Get Detection Types",
-			RunE: func(cmd *cobra.Command, args []string) error {
-				ctx := cmd.Context()
-				resp, err := getClient().AnalyticsGetDetectionTypesWithResponse(ctx, &params)
-				if err != nil {
-					return err
-				}
-				return output.RenderResponse(cmd, resp)
-			},
-		}
-		bindings.DefineQueryFlags(cmd, &params)
-		root.AddCommand(cmd)
-	}
-
-	{
-		var params client.AnalyticsGetDeviceHealthParams
-		cmd := &cobra.Command{
-			Use:   "get-device-health",
-			Short: "Get Device Health",
-			RunE: func(cmd *cobra.Command, args []string) error {
-				ctx := cmd.Context()
-				resp, err := getClient().AnalyticsGetDeviceHealthWithResponse(ctx, &params)
-				if err != nil {
-					return err
-				}
-				return output.RenderResponse(cmd, resp)
-			},
-		}
-		bindings.DefineQueryFlags(cmd, &params)
-		root.AddCommand(cmd)
-	}
-
-	{
-		var params client.AnalyticsGetDevicePerformanceParams
-		cmd := &cobra.Command{
-			Use:   "get-device-performance",
-			Short: "Get Device Performance",
-			RunE: func(cmd *cobra.Command, args []string) error {
-				ctx := cmd.Context()
-				resp, err := getClient().AnalyticsGetDevicePerformanceWithResponse(ctx, &params)
-				if err != nil {
-					return err
-				}
-				return output.RenderResponse(cmd, resp)
-			},
-		}
-		bindings.DefineQueryFlags(cmd, &params)
-		root.AddCommand(cmd)
-	}
-
-	{
-		var params client.AnalyticsGetGrafanaUrlParams
-		cmd := &cobra.Command{
-			Use:   "get-grafana-url",
-			Short: "Get Grafana Url",
-			RunE: func(cmd *cobra.Command, args []string) error {
-				ctx := cmd.Context()
-				resp, err := getClient().AnalyticsGetGrafanaUrlWithResponse(ctx, &params)
 				if err != nil {
 					return err
 				}

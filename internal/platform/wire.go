@@ -125,7 +125,7 @@ var publicGroups = []groupSpec{
 	{new: generated.NewModelsCmd, use: "model", why: "operators list/upload/download inspection models"},
 	{new: generated.NewRefSheetsCmd, use: "ref-sheet", why: "domain: versioned inspection reference sheets"},
 	{new: generated.NewOtelEndpointsCmd, use: "otel-endpoint", why: "operators configure OTel ingestion endpoints (config, not the receiver)"},
-	{new: generated.NewAnalyticsCmd, use: "", why: "read-only summaries/trends/grafana links for scripted reporting"},
+	{new: generated.NewAnalyticsCmd, use: "", why: "read-only dashboard stat cards for scripted reporting"},
 	{new: generated.NewOrganizationsCmd, use: "organization", why: "operators read/update their org settings (logo, mqtt config)"},
 	{new: generated.NewEntityHistoryCmd, use: "", why: "recent-entity history and soft-delete restore"},
 	{new: generated.NewJetsonNanoCmd, use: "jetson-nano", why: "operators configure a device's camera streams (which RTSP cameras it runs, and which one runs inference) and read its status"},

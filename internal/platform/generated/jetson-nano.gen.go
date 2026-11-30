@@ -82,26 +82,6 @@ func NewJetsonNanoCmd(getClient func() *client.ClientWithResponses) *cobra.Comma
 	}
 
 	{
-		var params client.JetsonNanoGetDetectionStatusParams
-		cmd := &cobra.Command{
-			Use:   "get-detection-status <deviceId>",
-			Short: "Get Detection Status",
-			Args:  cobra.ExactArgs(1),
-			RunE: func(cmd *cobra.Command, args []string) error {
-				ctx := cmd.Context()
-				_arg0 := args[0]
-				resp, err := getClient().JetsonNanoGetDetectionStatusWithResponse(ctx, _arg0, &params)
-				if err != nil {
-					return err
-				}
-				return output.RenderResponse(cmd, resp)
-			},
-		}
-		bindings.DefineQueryFlags(cmd, &params)
-		root.AddCommand(cmd)
-	}
-
-	{
 		var params client.JetsonNanoGetJetsonConfigParams
 		cmd := &cobra.Command{
 			Use:   "get-jetson-config <deviceId>",

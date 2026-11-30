@@ -1701,13 +1701,6 @@ type AlertRulesPublic struct {
 	Data  []AlertRulePublic `json:"data"`
 }
 
-// AnalyticsSummaryResponse defines model for AnalyticsSummaryResponse.
-type AnalyticsSummaryResponse struct {
-	Detections DetectionSummary `json:"detections"`
-	Hours      int              `json:"hours"`
-	Telemetry  TelemetrySummary `json:"telemetry"`
-}
-
 // AnnotationCreateIn Body for POST /captures/{id}/annotations. `source` is NOT accepted — always 'user'.
 type AnnotationCreateIn struct {
 	DefectType       string                 `json:"defect_type"`
@@ -2917,51 +2910,6 @@ type DetectionDigestCounts struct {
 // DetectionSource Detection prompt source for SAM3-LiteText pipeline.
 type DetectionSource string
 
-// DetectionStatus Object detection status response.
-type DetectionStatus struct {
-	DeviceId               string                  `json:"device_id"`
-	LatestDetection        *map[string]interface{} `json:"latest_detection,omitempty"`
-	ObjectDetectionEnabled bool                    `json:"object_detection_enabled"`
-	Source                 *string                 `json:"source,omitempty"`
-	TotalDetections        int                     `json:"total_detections"`
-}
-
-// DetectionSummary defines model for DetectionSummary.
-type DetectionSummary struct {
-	AvgInferenceTime *float32 `json:"avg_inference_time,omitempty"`
-	DetectionEvents  *int     `json:"detection_events,omitempty"`
-	TotalDetections  *int     `json:"total_detections,omitempty"`
-}
-
-// DetectionTrendPoint Time-bucketed detection trend row.
-type DetectionTrendPoint struct {
-	AvgInferenceTime *float32 `json:"avg_inference_time,omitempty"`
-	DeviceId         string   `json:"device_id"`
-	EventCount       int      `json:"event_count"`
-	Time             string   `json:"time"`
-	TotalDetections  *int     `json:"total_detections,omitempty"`
-}
-
-// DetectionTrendsResponse defines model for DetectionTrendsResponse.
-type DetectionTrendsResponse struct {
-	Data     []DetectionTrendPoint `json:"data"`
-	Hours    int                   `json:"hours"`
-	Interval string                `json:"interval"`
-}
-
-// DetectionTypeStat One detection label with its count and average confidence.
-type DetectionTypeStat struct {
-	AvgConfidence *float32 `json:"avg_confidence,omitempty"`
-	Count         int      `json:"count"`
-	Label         string   `json:"label"`
-}
-
-// DetectionTypesResponse defines model for DetectionTypesResponse.
-type DetectionTypesResponse struct {
-	Data  []DetectionTypeStat `json:"data"`
-	Hours int                 `json:"hours"`
-}
-
 // DeviceControl Device control command.
 type DeviceControl struct {
 	Command    string                  `json:"command"`
@@ -3026,48 +2974,6 @@ type DeviceHealth struct {
 	ErrorMessage     *string `json:"error_message,omitempty"`
 	LastCheck        string  `json:"last_check"`
 	Status           string  `json:"status"`
-}
-
-// DeviceHealthPoint Time-bucketed device health metrics.
-type DeviceHealthPoint struct {
-	AvgCpu         *float32 `json:"avg_cpu,omitempty"`
-	AvgFps         *float32 `json:"avg_fps,omitempty"`
-	AvgGpu         *float32 `json:"avg_gpu,omitempty"`
-	AvgMemory      *float32 `json:"avg_memory,omitempty"`
-	AvgTemperature *float32 `json:"avg_temperature,omitempty"`
-	DeviceId       string   `json:"device_id"`
-	MaxCpu         *float32 `json:"max_cpu,omitempty"`
-	MaxMemory      *float32 `json:"max_memory,omitempty"`
-	MaxTemperature *float32 `json:"max_temperature,omitempty"`
-	MqttDeviceId   *string  `json:"mqtt_device_id,omitempty"`
-	Time           string   `json:"time"`
-}
-
-// DeviceHealthResponse defines model for DeviceHealthResponse.
-type DeviceHealthResponse struct {
-	Data     []DeviceHealthPoint `json:"data"`
-	Hours    int                 `json:"hours"`
-	Interval string              `json:"interval"`
-}
-
-// DevicePerformanceResponse defines model for DevicePerformanceResponse.
-type DevicePerformanceResponse struct {
-	Data  []DevicePerformanceRow `json:"data"`
-	Hours int                    `json:"hours"`
-}
-
-// DevicePerformanceRow Per-device performance summary over a window.
-type DevicePerformanceRow struct {
-	AvgCpu          *float32 `json:"avg_cpu,omitempty"`
-	AvgFps          *float32 `json:"avg_fps,omitempty"`
-	AvgGpu          *float32 `json:"avg_gpu,omitempty"`
-	AvgMemory       *float32 `json:"avg_memory,omitempty"`
-	AvgTemperature  *float32 `json:"avg_temperature,omitempty"`
-	DeviceId        string   `json:"device_id"`
-	FramesProcessed *int     `json:"frames_processed,omitempty"`
-	MaxTemperature  *float32 `json:"max_temperature,omitempty"`
-	MqttDeviceId    *string  `json:"mqtt_device_id,omitempty"`
-	TotalDetections *int     `json:"total_detections,omitempty"`
 }
 
 // DevicePublic Public schema for device responses.
@@ -3299,12 +3205,6 @@ type GoldenImagePublic struct {
 	ImageUrl         string             `json:"image_url"`
 	ProfileId        openapi_types.UUID `json:"profile_id"`
 	SortOrder        *int               `json:"sort_order,omitempty"`
-}
-
-// GrafanaUrlResponse defines model for GrafanaUrlResponse.
-type GrafanaUrlResponse struct {
-	DashboardUid string `json:"dashboard_uid"`
-	Url          string `json:"url"`
 }
 
 // HTTPValidationError defines model for HTTPValidationError.
@@ -4572,15 +4472,6 @@ type TeamsPublic struct {
 	Data  []TeamPublic `json:"data"`
 }
 
-// TelemetrySummary defines model for TelemetrySummary.
-type TelemetrySummary struct {
-	ActiveDevices   *int     `json:"active_devices,omitempty"`
-	AvgCpu          *float32 `json:"avg_cpu,omitempty"`
-	AvgMemory       *float32 `json:"avg_memory,omitempty"`
-	AvgTemperature  *float32 `json:"avg_temperature,omitempty"`
-	TelemetryPoints *int     `json:"telemetry_points,omitempty"`
-}
-
 // TenantAIProviderCreate defines model for TenantAIProviderCreate.
 type TenantAIProviderCreate struct {
 	// ApiKey Plaintext API key — will be encrypted before storage
@@ -5461,61 +5352,6 @@ type AlertsEnableAlertRuleParams struct {
 
 // AnalyticsGetDashboardStatsParams defines parameters for AnalyticsGetDashboardStats.
 type AnalyticsGetDashboardStatsParams struct {
-	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
-}
-
-// AnalyticsGetDetectionTrendsParams defines parameters for AnalyticsGetDetectionTrends.
-type AnalyticsGetDetectionTrendsParams struct {
-	// Interval Time bucket interval
-	Interval *string `form:"interval,omitempty" json:"interval,omitempty"`
-
-	// Hours Hours of data to retrieve
-	Hours *int `form:"hours,omitempty" json:"hours,omitempty"`
-
-	// DeviceId Filter by specific device ID
-	DeviceId    *string `form:"device_id,omitempty" json:"device_id,omitempty"`
-	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
-}
-
-// AnalyticsGetDetectionTypesParams defines parameters for AnalyticsGetDetectionTypes.
-type AnalyticsGetDetectionTypesParams struct {
-	// Hours Hours of data to retrieve
-	Hours *int `form:"hours,omitempty" json:"hours,omitempty"`
-
-	// DeviceId Filter by specific device ID
-	DeviceId    *string `form:"device_id,omitempty" json:"device_id,omitempty"`
-	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
-}
-
-// AnalyticsGetDeviceHealthParams defines parameters for AnalyticsGetDeviceHealth.
-type AnalyticsGetDeviceHealthParams struct {
-	// Interval Time bucket interval (e.g. '5 minutes', '1 hour', '1 day')
-	Interval *string `form:"interval,omitempty" json:"interval,omitempty"`
-
-	// Hours Hours of data to retrieve (max 7 days)
-	Hours *int `form:"hours,omitempty" json:"hours,omitempty"`
-
-	// DeviceId Filter by specific device ID
-	DeviceId    *string `form:"device_id,omitempty" json:"device_id,omitempty"`
-	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
-}
-
-// AnalyticsGetDevicePerformanceParams defines parameters for AnalyticsGetDevicePerformance.
-type AnalyticsGetDevicePerformanceParams struct {
-	// Hours Hours of data to retrieve
-	Hours       *int    `form:"hours,omitempty" json:"hours,omitempty"`
-	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
-}
-
-// AnalyticsGetGrafanaUrlParams defines parameters for AnalyticsGetGrafanaUrl.
-type AnalyticsGetGrafanaUrlParams struct {
-	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
-}
-
-// AnalyticsGetAnalyticsSummaryParams defines parameters for AnalyticsGetAnalyticsSummary.
-type AnalyticsGetAnalyticsSummaryParams struct {
-	// Hours Hours of data to retrieve
-	Hours       *int    `form:"hours,omitempty" json:"hours,omitempty"`
 	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
 }
 
@@ -6767,11 +6603,6 @@ type JetsonNanoSendJetsonControlParams struct {
 // JetsonNanoGetDetectionDigestParams defines parameters for JetsonNanoGetDetectionDigest.
 type JetsonNanoGetDetectionDigestParams struct {
 	CameraId    *string `form:"camera_id,omitempty" json:"camera_id,omitempty"`
-	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
-}
-
-// JetsonNanoGetDetectionStatusParams defines parameters for JetsonNanoGetDetectionStatus.
-type JetsonNanoGetDetectionStatusParams struct {
 	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
 }
 
@@ -8119,24 +7950,6 @@ type ClientInterface interface {
 	// AnalyticsGetDashboardStats request
 	AnalyticsGetDashboardStats(ctx context.Context, params *AnalyticsGetDashboardStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// AnalyticsGetDetectionTrends request
-	AnalyticsGetDetectionTrends(ctx context.Context, params *AnalyticsGetDetectionTrendsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// AnalyticsGetDetectionTypes request
-	AnalyticsGetDetectionTypes(ctx context.Context, params *AnalyticsGetDetectionTypesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// AnalyticsGetDeviceHealth request
-	AnalyticsGetDeviceHealth(ctx context.Context, params *AnalyticsGetDeviceHealthParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// AnalyticsGetDevicePerformance request
-	AnalyticsGetDevicePerformance(ctx context.Context, params *AnalyticsGetDevicePerformanceParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// AnalyticsGetGrafanaUrl request
-	AnalyticsGetGrafanaUrl(ctx context.Context, params *AnalyticsGetGrafanaUrlParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// AnalyticsGetAnalyticsSummary request
-	AnalyticsGetAnalyticsSummary(ctx context.Context, params *AnalyticsGetAnalyticsSummaryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// AnnotationSystemListLabels request
 	AnnotationSystemListLabels(ctx context.Context, params *AnnotationSystemListLabelsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -8940,9 +8753,6 @@ type ClientInterface interface {
 
 	// JetsonNanoGetDetectionDigest request
 	JetsonNanoGetDetectionDigest(ctx context.Context, deviceId string, params *JetsonNanoGetDetectionDigestParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// JetsonNanoGetDetectionStatus request
-	JetsonNanoGetDetectionStatus(ctx context.Context, deviceId string, params *JetsonNanoGetDetectionStatusParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// JetsonNanoCheckJetsonOnline request
 	JetsonNanoCheckJetsonOnline(ctx context.Context, deviceId string, params *JetsonNanoCheckJetsonOnlineParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -10564,78 +10374,6 @@ func (c *Client) AlertsEnableAlertRule(ctx context.Context, ruleId openapi_types
 
 func (c *Client) AnalyticsGetDashboardStats(ctx context.Context, params *AnalyticsGetDashboardStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAnalyticsGetDashboardStatsRequest(c.Server, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) AnalyticsGetDetectionTrends(ctx context.Context, params *AnalyticsGetDetectionTrendsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewAnalyticsGetDetectionTrendsRequest(c.Server, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) AnalyticsGetDetectionTypes(ctx context.Context, params *AnalyticsGetDetectionTypesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewAnalyticsGetDetectionTypesRequest(c.Server, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) AnalyticsGetDeviceHealth(ctx context.Context, params *AnalyticsGetDeviceHealthParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewAnalyticsGetDeviceHealthRequest(c.Server, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) AnalyticsGetDevicePerformance(ctx context.Context, params *AnalyticsGetDevicePerformanceParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewAnalyticsGetDevicePerformanceRequest(c.Server, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) AnalyticsGetGrafanaUrl(ctx context.Context, params *AnalyticsGetGrafanaUrlParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewAnalyticsGetGrafanaUrlRequest(c.Server, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) AnalyticsGetAnalyticsSummary(ctx context.Context, params *AnalyticsGetAnalyticsSummaryParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewAnalyticsGetAnalyticsSummaryRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -14116,18 +13854,6 @@ func (c *Client) JetsonNanoSendJetsonControl(ctx context.Context, deviceId strin
 
 func (c *Client) JetsonNanoGetDetectionDigest(ctx context.Context, deviceId string, params *JetsonNanoGetDetectionDigestParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewJetsonNanoGetDetectionDigestRequest(c.Server, deviceId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) JetsonNanoGetDetectionStatus(ctx context.Context, deviceId string, params *JetsonNanoGetDetectionStatusParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewJetsonNanoGetDetectionStatusRequest(c.Server, deviceId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -21044,460 +20770,6 @@ func NewAnalyticsGetDashboardStatsRequest(server string, params *AnalyticsGetDas
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.AccessToken != nil {
-			var cookieParam0 string
-
-			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			cookie0 := &http.Cookie{
-				Name:  "access_token",
-				Value: cookieParam0,
-			}
-			req.AddCookie(cookie0)
-		}
-	}
-	return req, nil
-}
-
-// NewAnalyticsGetDetectionTrendsRequest generates requests for AnalyticsGetDetectionTrends
-func NewAnalyticsGetDetectionTrendsRequest(server string, params *AnalyticsGetDetectionTrendsParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/analytics/detection-trends")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Interval != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "interval", *params.Interval, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Hours != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "hours", *params.Hours, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.DeviceId != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "device_id", *params.DeviceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.AccessToken != nil {
-			var cookieParam0 string
-
-			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			cookie0 := &http.Cookie{
-				Name:  "access_token",
-				Value: cookieParam0,
-			}
-			req.AddCookie(cookie0)
-		}
-	}
-	return req, nil
-}
-
-// NewAnalyticsGetDetectionTypesRequest generates requests for AnalyticsGetDetectionTypes
-func NewAnalyticsGetDetectionTypesRequest(server string, params *AnalyticsGetDetectionTypesParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/analytics/detection-types")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Hours != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "hours", *params.Hours, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.DeviceId != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "device_id", *params.DeviceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.AccessToken != nil {
-			var cookieParam0 string
-
-			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			cookie0 := &http.Cookie{
-				Name:  "access_token",
-				Value: cookieParam0,
-			}
-			req.AddCookie(cookie0)
-		}
-	}
-	return req, nil
-}
-
-// NewAnalyticsGetDeviceHealthRequest generates requests for AnalyticsGetDeviceHealth
-func NewAnalyticsGetDeviceHealthRequest(server string, params *AnalyticsGetDeviceHealthParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/analytics/device-health")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Interval != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "interval", *params.Interval, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Hours != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "hours", *params.Hours, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.DeviceId != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "device_id", *params.DeviceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.AccessToken != nil {
-			var cookieParam0 string
-
-			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			cookie0 := &http.Cookie{
-				Name:  "access_token",
-				Value: cookieParam0,
-			}
-			req.AddCookie(cookie0)
-		}
-	}
-	return req, nil
-}
-
-// NewAnalyticsGetDevicePerformanceRequest generates requests for AnalyticsGetDevicePerformance
-func NewAnalyticsGetDevicePerformanceRequest(server string, params *AnalyticsGetDevicePerformanceParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/analytics/device-performance")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Hours != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "hours", *params.Hours, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.AccessToken != nil {
-			var cookieParam0 string
-
-			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			cookie0 := &http.Cookie{
-				Name:  "access_token",
-				Value: cookieParam0,
-			}
-			req.AddCookie(cookie0)
-		}
-	}
-	return req, nil
-}
-
-// NewAnalyticsGetGrafanaUrlRequest generates requests for AnalyticsGetGrafanaUrl
-func NewAnalyticsGetGrafanaUrlRequest(server string, params *AnalyticsGetGrafanaUrlParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/analytics/grafana-url")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.AccessToken != nil {
-			var cookieParam0 string
-
-			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			cookie0 := &http.Cookie{
-				Name:  "access_token",
-				Value: cookieParam0,
-			}
-			req.AddCookie(cookie0)
-		}
-	}
-	return req, nil
-}
-
-// NewAnalyticsGetAnalyticsSummaryRequest generates requests for AnalyticsGetAnalyticsSummary
-func NewAnalyticsGetAnalyticsSummaryRequest(server string, params *AnalyticsGetAnalyticsSummaryParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/analytics/summary")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Hours != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "hours", *params.Hours, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
@@ -35506,57 +34778,6 @@ func NewJetsonNanoGetDetectionDigestRequest(server string, deviceId string, para
 	return req, nil
 }
 
-// NewJetsonNanoGetDetectionStatusRequest generates requests for JetsonNanoGetDetectionStatus
-func NewJetsonNanoGetDetectionStatusRequest(server string, deviceId string, params *JetsonNanoGetDetectionStatusParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "device_id", deviceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/jetson-nano/%s/detection-status", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.AccessToken != nil {
-			var cookieParam0 string
-
-			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			cookie0 := &http.Cookie{
-				Name:  "access_token",
-				Value: cookieParam0,
-			}
-			req.AddCookie(cookie0)
-		}
-	}
-	return req, nil
-}
-
 // NewJetsonNanoCheckJetsonOnlineRequest generates requests for JetsonNanoCheckJetsonOnline
 func NewJetsonNanoCheckJetsonOnlineRequest(server string, deviceId string, params *JetsonNanoCheckJetsonOnlineParams) (*http.Request, error) {
 	var err error
@@ -41993,24 +41214,6 @@ type ClientWithResponsesInterface interface {
 	// AnalyticsGetDashboardStatsWithResponse request
 	AnalyticsGetDashboardStatsWithResponse(ctx context.Context, params *AnalyticsGetDashboardStatsParams, reqEditors ...RequestEditorFn) (*AnalyticsGetDashboardStatsResponse, error)
 
-	// AnalyticsGetDetectionTrendsWithResponse request
-	AnalyticsGetDetectionTrendsWithResponse(ctx context.Context, params *AnalyticsGetDetectionTrendsParams, reqEditors ...RequestEditorFn) (*AnalyticsGetDetectionTrendsResponse, error)
-
-	// AnalyticsGetDetectionTypesWithResponse request
-	AnalyticsGetDetectionTypesWithResponse(ctx context.Context, params *AnalyticsGetDetectionTypesParams, reqEditors ...RequestEditorFn) (*AnalyticsGetDetectionTypesResponse, error)
-
-	// AnalyticsGetDeviceHealthWithResponse request
-	AnalyticsGetDeviceHealthWithResponse(ctx context.Context, params *AnalyticsGetDeviceHealthParams, reqEditors ...RequestEditorFn) (*AnalyticsGetDeviceHealthResponse, error)
-
-	// AnalyticsGetDevicePerformanceWithResponse request
-	AnalyticsGetDevicePerformanceWithResponse(ctx context.Context, params *AnalyticsGetDevicePerformanceParams, reqEditors ...RequestEditorFn) (*AnalyticsGetDevicePerformanceResponse, error)
-
-	// AnalyticsGetGrafanaUrlWithResponse request
-	AnalyticsGetGrafanaUrlWithResponse(ctx context.Context, params *AnalyticsGetGrafanaUrlParams, reqEditors ...RequestEditorFn) (*AnalyticsGetGrafanaUrlResponse, error)
-
-	// AnalyticsGetAnalyticsSummaryWithResponse request
-	AnalyticsGetAnalyticsSummaryWithResponse(ctx context.Context, params *AnalyticsGetAnalyticsSummaryParams, reqEditors ...RequestEditorFn) (*AnalyticsGetAnalyticsSummaryResponse, error)
-
 	// AnnotationSystemListLabelsWithResponse request
 	AnnotationSystemListLabelsWithResponse(ctx context.Context, params *AnnotationSystemListLabelsParams, reqEditors ...RequestEditorFn) (*AnnotationSystemListLabelsResponse, error)
 
@@ -42814,9 +42017,6 @@ type ClientWithResponsesInterface interface {
 
 	// JetsonNanoGetDetectionDigestWithResponse request
 	JetsonNanoGetDetectionDigestWithResponse(ctx context.Context, deviceId string, params *JetsonNanoGetDetectionDigestParams, reqEditors ...RequestEditorFn) (*JetsonNanoGetDetectionDigestResponse, error)
-
-	// JetsonNanoGetDetectionStatusWithResponse request
-	JetsonNanoGetDetectionStatusWithResponse(ctx context.Context, deviceId string, params *JetsonNanoGetDetectionStatusParams, reqEditors ...RequestEditorFn) (*JetsonNanoGetDetectionStatusResponse, error)
 
 	// JetsonNanoCheckJetsonOnlineWithResponse request
 	JetsonNanoCheckJetsonOnlineWithResponse(ctx context.Context, deviceId string, params *JetsonNanoCheckJetsonOnlineParams, reqEditors ...RequestEditorFn) (*JetsonNanoCheckJetsonOnlineResponse, error)
@@ -45164,144 +44364,6 @@ func (r AnalyticsGetDashboardStatsResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r AnalyticsGetDashboardStatsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type AnalyticsGetDetectionTrendsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DetectionTrendsResponse
-	JSON422      *HTTPValidationError
-}
-
-// Status returns HTTPResponse.Status
-func (r AnalyticsGetDetectionTrendsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r AnalyticsGetDetectionTrendsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type AnalyticsGetDetectionTypesResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DetectionTypesResponse
-	JSON422      *HTTPValidationError
-}
-
-// Status returns HTTPResponse.Status
-func (r AnalyticsGetDetectionTypesResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r AnalyticsGetDetectionTypesResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type AnalyticsGetDeviceHealthResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DeviceHealthResponse
-	JSON422      *HTTPValidationError
-}
-
-// Status returns HTTPResponse.Status
-func (r AnalyticsGetDeviceHealthResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r AnalyticsGetDeviceHealthResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type AnalyticsGetDevicePerformanceResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DevicePerformanceResponse
-	JSON422      *HTTPValidationError
-}
-
-// Status returns HTTPResponse.Status
-func (r AnalyticsGetDevicePerformanceResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r AnalyticsGetDevicePerformanceResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type AnalyticsGetGrafanaUrlResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *GrafanaUrlResponse
-	JSON422      *HTTPValidationError
-}
-
-// Status returns HTTPResponse.Status
-func (r AnalyticsGetGrafanaUrlResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r AnalyticsGetGrafanaUrlResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type AnalyticsGetAnalyticsSummaryResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *AnalyticsSummaryResponse
-	JSON422      *HTTPValidationError
-}
-
-// Status returns HTTPResponse.Status
-func (r AnalyticsGetAnalyticsSummaryResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r AnalyticsGetAnalyticsSummaryResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -50450,29 +49512,6 @@ func (r JetsonNanoGetDetectionDigestResponse) StatusCode() int {
 	return 0
 }
 
-type JetsonNanoGetDetectionStatusResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DetectionStatus
-	JSON422      *HTTPValidationError
-}
-
-// Status returns HTTPResponse.Status
-func (r JetsonNanoGetDetectionStatusResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r JetsonNanoGetDetectionStatusResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
 type JetsonNanoCheckJetsonOnlineResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -53899,60 +52938,6 @@ func (c *ClientWithResponses) AnalyticsGetDashboardStatsWithResponse(ctx context
 	return ParseAnalyticsGetDashboardStatsResponse(rsp)
 }
 
-// AnalyticsGetDetectionTrendsWithResponse request returning *AnalyticsGetDetectionTrendsResponse
-func (c *ClientWithResponses) AnalyticsGetDetectionTrendsWithResponse(ctx context.Context, params *AnalyticsGetDetectionTrendsParams, reqEditors ...RequestEditorFn) (*AnalyticsGetDetectionTrendsResponse, error) {
-	rsp, err := c.AnalyticsGetDetectionTrends(ctx, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseAnalyticsGetDetectionTrendsResponse(rsp)
-}
-
-// AnalyticsGetDetectionTypesWithResponse request returning *AnalyticsGetDetectionTypesResponse
-func (c *ClientWithResponses) AnalyticsGetDetectionTypesWithResponse(ctx context.Context, params *AnalyticsGetDetectionTypesParams, reqEditors ...RequestEditorFn) (*AnalyticsGetDetectionTypesResponse, error) {
-	rsp, err := c.AnalyticsGetDetectionTypes(ctx, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseAnalyticsGetDetectionTypesResponse(rsp)
-}
-
-// AnalyticsGetDeviceHealthWithResponse request returning *AnalyticsGetDeviceHealthResponse
-func (c *ClientWithResponses) AnalyticsGetDeviceHealthWithResponse(ctx context.Context, params *AnalyticsGetDeviceHealthParams, reqEditors ...RequestEditorFn) (*AnalyticsGetDeviceHealthResponse, error) {
-	rsp, err := c.AnalyticsGetDeviceHealth(ctx, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseAnalyticsGetDeviceHealthResponse(rsp)
-}
-
-// AnalyticsGetDevicePerformanceWithResponse request returning *AnalyticsGetDevicePerformanceResponse
-func (c *ClientWithResponses) AnalyticsGetDevicePerformanceWithResponse(ctx context.Context, params *AnalyticsGetDevicePerformanceParams, reqEditors ...RequestEditorFn) (*AnalyticsGetDevicePerformanceResponse, error) {
-	rsp, err := c.AnalyticsGetDevicePerformance(ctx, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseAnalyticsGetDevicePerformanceResponse(rsp)
-}
-
-// AnalyticsGetGrafanaUrlWithResponse request returning *AnalyticsGetGrafanaUrlResponse
-func (c *ClientWithResponses) AnalyticsGetGrafanaUrlWithResponse(ctx context.Context, params *AnalyticsGetGrafanaUrlParams, reqEditors ...RequestEditorFn) (*AnalyticsGetGrafanaUrlResponse, error) {
-	rsp, err := c.AnalyticsGetGrafanaUrl(ctx, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseAnalyticsGetGrafanaUrlResponse(rsp)
-}
-
-// AnalyticsGetAnalyticsSummaryWithResponse request returning *AnalyticsGetAnalyticsSummaryResponse
-func (c *ClientWithResponses) AnalyticsGetAnalyticsSummaryWithResponse(ctx context.Context, params *AnalyticsGetAnalyticsSummaryParams, reqEditors ...RequestEditorFn) (*AnalyticsGetAnalyticsSummaryResponse, error) {
-	rsp, err := c.AnalyticsGetAnalyticsSummary(ctx, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseAnalyticsGetAnalyticsSummaryResponse(rsp)
-}
-
 // AnnotationSystemListLabelsWithResponse request returning *AnnotationSystemListLabelsResponse
 func (c *ClientWithResponses) AnnotationSystemListLabelsWithResponse(ctx context.Context, params *AnnotationSystemListLabelsParams, reqEditors ...RequestEditorFn) (*AnnotationSystemListLabelsResponse, error) {
 	rsp, err := c.AnnotationSystemListLabels(ctx, params, reqEditors...)
@@ -56495,15 +55480,6 @@ func (c *ClientWithResponses) JetsonNanoGetDetectionDigestWithResponse(ctx conte
 		return nil, err
 	}
 	return ParseJetsonNanoGetDetectionDigestResponse(rsp)
-}
-
-// JetsonNanoGetDetectionStatusWithResponse request returning *JetsonNanoGetDetectionStatusResponse
-func (c *ClientWithResponses) JetsonNanoGetDetectionStatusWithResponse(ctx context.Context, deviceId string, params *JetsonNanoGetDetectionStatusParams, reqEditors ...RequestEditorFn) (*JetsonNanoGetDetectionStatusResponse, error) {
-	rsp, err := c.JetsonNanoGetDetectionStatus(ctx, deviceId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseJetsonNanoGetDetectionStatusResponse(rsp)
 }
 
 // JetsonNanoCheckJetsonOnlineWithResponse request returning *JetsonNanoCheckJetsonOnlineResponse
@@ -60480,204 +59456,6 @@ func ParseAnalyticsGetDashboardStatsResponse(rsp *http.Response) (*AnalyticsGetD
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest DashboardStatsResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest HTTPValidationError
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON422 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseAnalyticsGetDetectionTrendsResponse parses an HTTP response from a AnalyticsGetDetectionTrendsWithResponse call
-func ParseAnalyticsGetDetectionTrendsResponse(rsp *http.Response) (*AnalyticsGetDetectionTrendsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &AnalyticsGetDetectionTrendsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DetectionTrendsResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest HTTPValidationError
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON422 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseAnalyticsGetDetectionTypesResponse parses an HTTP response from a AnalyticsGetDetectionTypesWithResponse call
-func ParseAnalyticsGetDetectionTypesResponse(rsp *http.Response) (*AnalyticsGetDetectionTypesResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &AnalyticsGetDetectionTypesResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DetectionTypesResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest HTTPValidationError
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON422 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseAnalyticsGetDeviceHealthResponse parses an HTTP response from a AnalyticsGetDeviceHealthWithResponse call
-func ParseAnalyticsGetDeviceHealthResponse(rsp *http.Response) (*AnalyticsGetDeviceHealthResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &AnalyticsGetDeviceHealthResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DeviceHealthResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest HTTPValidationError
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON422 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseAnalyticsGetDevicePerformanceResponse parses an HTTP response from a AnalyticsGetDevicePerformanceWithResponse call
-func ParseAnalyticsGetDevicePerformanceResponse(rsp *http.Response) (*AnalyticsGetDevicePerformanceResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &AnalyticsGetDevicePerformanceResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DevicePerformanceResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest HTTPValidationError
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON422 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseAnalyticsGetGrafanaUrlResponse parses an HTTP response from a AnalyticsGetGrafanaUrlWithResponse call
-func ParseAnalyticsGetGrafanaUrlResponse(rsp *http.Response) (*AnalyticsGetGrafanaUrlResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &AnalyticsGetGrafanaUrlResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest GrafanaUrlResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest HTTPValidationError
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON422 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseAnalyticsGetAnalyticsSummaryResponse parses an HTTP response from a AnalyticsGetAnalyticsSummaryWithResponse call
-func ParseAnalyticsGetAnalyticsSummaryResponse(rsp *http.Response) (*AnalyticsGetAnalyticsSummaryResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &AnalyticsGetAnalyticsSummaryResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest AnalyticsSummaryResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -67981,39 +66759,6 @@ func ParseJetsonNanoGetDetectionDigestResponse(rsp *http.Response) (*JetsonNanoG
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest DetectionDigest
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest HTTPValidationError
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON422 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseJetsonNanoGetDetectionStatusResponse parses an HTTP response from a JetsonNanoGetDetectionStatusWithResponse call
-func ParseJetsonNanoGetDetectionStatusResponse(rsp *http.Response) (*JetsonNanoGetDetectionStatusResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &JetsonNanoGetDetectionStatusResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DetectionStatus
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
