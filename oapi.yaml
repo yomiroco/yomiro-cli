@@ -5,7 +5,39 @@ generate:
   client: true
   embedded-spec: false
 output-options:
-  skip-prune: true
+  skip-prune: false
+  # The one list of tags the CLI uses: oapi-codegen generates client methods
+  # (and the schemas they reach) only for these, and gen-platform-cmds reads
+  # this list to emit command groups only for operations whose primary tag is
+  # here. Keep it in step with `publicGroups` in internal/platform/wire.go.
+  include-tags:
+    # The 22 public command groups.
+    - agents
+    - ai-config
+    - ai-providers
+    - alerts
+    - analytics
+    - annotation-system
+    - captures
+    - dashboards
+    - data-sources
+    - device-groups
+    - devices
+    - entity-history
+    - incidents
+    - inspection-profiles
+    - jetson-nano
+    - locations
+    - models
+    - organizations
+    - otel-endpoints
+    - ref-sheets
+    - teams
+    - users
+    # Called by hand-written code (internal/platform/client.go): the auth
+    # API-key operations. Their primary tag is `auth`, which has no group, so
+    # their secondary tag pulls in exactly those three.
+    - api-keys
 # Note: one operation is excluded at the CLI invocation
 # (`--exclude-operation-ids=images-reprocess_camera_image`) because it has a
 # malformed spec — the path declares `{id}` but the handler parameter is

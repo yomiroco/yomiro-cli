@@ -60,7 +60,11 @@ Regenerate when the **backend API changes**. The target lives in the root
    --exclude-operation-ids=images-reprocess_camera_image ../backend/openapi.json`.
    Writes `internal/platform/client/client.gen.go` (models + a
    `ClientWithResponses` with one `<OpID>WithResponse` method per operation). Config
-   is [`cli/oapi.yaml`](oapi.yaml).
+   is [`cli/oapi.yaml`](oapi.yaml). Its `output-options.include-tags` is **the one
+   list of tags the CLI uses**: the tags of the `publicGroups`, plus `api-keys` for
+   the operations hand-written code calls (`internal/platform/client.go`). Only
+   operations carrying one of those tags are generated, and `skip-prune: false`
+   drops every schema they don't reach.
 
    > **The `--exclude-operation-ids` quirk:** `images-reprocess_camera_image` has a
    > malformed spec (path declares `{id}` but the handler binds `image_id` as a query
@@ -69,7 +73,7 @@ Regenerate when the **backend API changes**. The target lives in the root
    > either fix the route or add it to this exclude list.
 
 3. **Generate the command trees** — `cd cli && go run ./cmd/gen-platform-cmds
-   ../backend/openapi.json ./internal/platform/generated`. See below.
+   oapi.yaml ../backend/openapi.json ./internal/platform/generated`. See below.
 
 4. **fmt + vet** — `go fmt ./internal/platform/...` then `go vet ./internal/platform/...`.
 
@@ -77,10 +81,11 @@ Regenerate when the **backend API changes**. The target lives in the root
 
 A small standalone tool in [`cmd/gen-platform-cmds/`](cmd/gen-platform-cmds/):
 
-- [`main.go`](cmd/gen-platform-cmds/main.go) — entry point. `Walk(openapi.json)`
-  groups operations by tag, then `LoadClientMethods` parses
-  `internal/platform/client/client.gen.go`, then `EmitGroup` writes one
-  `<tag>.gen.go` per tag into the output dir.
+- [`main.go`](cmd/gen-platform-cmds/main.go) — entry point. `LoadIncludeTags`
+  reads `include-tags` from `oapi.yaml`, `Walk(openapi.json)` groups operations by
+  tag, then `LoadClientMethods` parses `internal/platform/client/client.gen.go`.
+  It deletes the old `*.gen.go` files and `EmitGroup` writes one `<tag>.gen.go` per
+  **included** tag, so a tag that leaves the list loses its file.
 - [`walker.go`](cmd/gen-platform-cmds/walker.go) — walks the OpenAPI doc
   (via `libopenapi`) into `map[tag][]Operation`, capturing method/path/params/body
   fields. **Primary tag wins** (`op.Tags[0]`); untagged operations are skipped.
@@ -122,8 +127,8 @@ Generated groups + overrides are wired into root by
 
 ### The `publicGroups` allowlist (POLICY)
 
-The generator emits ~51 group constructors, but **only ~20 are operator-facing**.
-The rest are internal/test/web-only surfaces. The allowlist is the single
+The generator emits a group constructor only for the tags in `oapi.yaml`'s
+`include-tags`, which are the operator-facing ones. The allowlist is the single
 `publicGroups []groupSpec` slice in `wire.go`. Each entry is a `groupSpec`:
 
 ```go
@@ -403,9 +408,9 @@ Two cases. Both are concrete and test-gated.
 Use when the backend already has a tagged set of operations and you want them as a
 CLI group. Example: exposing a hypothetical `widgets` tag as `widget`.
 
-1. **Confirm the generated constructor exists.** After `make cli-codegen`, look for
-   `func NewWidgetsCmd(...)` in `internal/platform/generated/widgets.gen.go`. (If
-   the tag is new in the backend, run `make cli-codegen` first.)
+1. **Add the tag to `include-tags`** in [`oapi.yaml`](oapi.yaml) and run
+   `make cli-codegen`. Then look for `func NewWidgetsCmd(...)` in
+   `internal/platform/generated/widgets.gen.go`.
 
 2. **Add one `groupSpec` to `publicGroups`** in
    [`internal/platform/wire.go`](internal/platform/wire.go):
