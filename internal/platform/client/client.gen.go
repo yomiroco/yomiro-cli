@@ -2215,6 +2215,7 @@ type DashboardAlertSummary struct {
 type DashboardAnnotation struct {
 	EndedAt   *string                 `json:"ended_at"`
 	Id        openapi_types.UUID      `json:"id"`
+	Kind      *string                 `json:"kind,omitempty"`
 	Severity  *string                 `json:"severity"`
 	SourceId  openapi_types.UUID      `json:"source_id"`
 	StartedAt string                  `json:"started_at"`
@@ -3271,10 +3272,13 @@ type QueryColumn struct {
 // `rows` is intentionally dict-shaped because the underlying SQL is
 // user-submitted and the row shape is not known at compile time.
 type RawQueryResponse struct {
-	Columns         []QueryColumn            `json:"columns"`
-	Count           int                      `json:"count"`
-	ExecutionTimeMs int                      `json:"execution_time_ms"`
-	Rows            []map[string]interface{} `json:"rows"`
+	Columns         []QueryColumn `json:"columns"`
+	Count           int           `json:"count"`
+	ExecutionTimeMs int           `json:"execution_time_ms"`
+
+	// IgnoredFilters Ad-hoc filters this query can't take
+	IgnoredFilters *[]string                `json:"ignored_filters,omitempty"`
+	Rows           []map[string]interface{} `json:"rows"`
 }
 
 // RecentDeletion defines model for RecentDeletion.
@@ -4433,9 +4437,10 @@ type DashboardsGetAlertSummaryParams struct {
 
 // DashboardsGetDashboardAnnotationsParams defines parameters for DashboardsGetDashboardAnnotations.
 type DashboardsGetDashboardAnnotationsParams struct {
-	FromTime    time.Time `form:"from_time" json:"from_time"`
-	ToTime      time.Time `form:"to_time" json:"to_time"`
-	AccessToken *string   `form:"access_token,omitempty" json:"access_token,omitempty"`
+	FromTime    time.Time             `form:"from_time" json:"from_time"`
+	ToTime      time.Time             `form:"to_time" json:"to_time"`
+	LocationIds *[]openapi_types.UUID `form:"location_ids,omitempty" json:"location_ids,omitempty"`
+	AccessToken *string               `form:"access_token,omitempty" json:"access_token,omitempty"`
 }
 
 // DashboardsExportDashboardParams defines parameters for DashboardsExportDashboard.
@@ -4448,8 +4453,11 @@ type DashboardsQueryWidgetParams struct {
 	TimeRange *string `form:"time_range,omitempty" json:"time_range,omitempty"`
 
 	// Variables JSON-encoded variable values
-	Variables   *string `form:"variables,omitempty" json:"variables,omitempty"`
-	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+	Variables *string `form:"variables,omitempty" json:"variables,omitempty"`
+
+	// AdhocFilters JSON list of {column, op, value} filters
+	AdhocFilters *string `form:"adhoc_filters,omitempty" json:"adhoc_filters,omitempty"`
+	AccessToken  *string `form:"access_token,omitempty" json:"access_token,omitempty"`
 }
 
 // DashboardsGetVariableValuesParams defines parameters for DashboardsGetVariableValues.
@@ -18219,6 +18227,22 @@ func NewDashboardsGetDashboardAnnotationsRequest(server string, dashboardId open
 			}
 		}
 
+		if params.LocationIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "location_ids", *params.LocationIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
 		queryURL.RawQuery = queryValues.Encode()
 	}
 
@@ -18353,6 +18377,22 @@ func NewDashboardsQueryWidgetRequest(server string, dashboardId openapi_types.UU
 		if params.Variables != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "variables", *params.Variables, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.AdhocFilters != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "adhoc_filters", *params.AdhocFilters, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
