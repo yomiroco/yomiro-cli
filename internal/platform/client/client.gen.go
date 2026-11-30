@@ -400,6 +400,33 @@ func (e PtzCapabilitiesSchemaOutcome) Valid() bool {
 	}
 }
 
+// Defines values for StatCardResponseSeverity.
+const (
+	Advisory StatCardResponseSeverity = "advisory"
+	Alarm    StatCardResponseSeverity = "alarm"
+	Inactive StatCardResponseSeverity = "inactive"
+	Normal   StatCardResponseSeverity = "normal"
+	Warning  StatCardResponseSeverity = "warning"
+)
+
+// Valid indicates whether the value is a known member of the StatCardResponseSeverity enum.
+func (e StatCardResponseSeverity) Valid() bool {
+	switch e {
+	case Advisory:
+		return true
+	case Alarm:
+		return true
+	case Inactive:
+		return true
+	case Normal:
+		return true
+	case Warning:
+		return true
+	default:
+		return false
+	}
+}
+
 // AIConfigCreate Schema for creating AI config.
 type AIConfigCreate struct {
 	// ActiveAnnotationProjectId Active annotation project for SAM3-LiteText visual prompts. Used when detection_source='annotation_project'.
@@ -2577,15 +2604,19 @@ type RevealedStream struct {
 	RtspUrl  string `json:"rtsp_url"`
 }
 
-// StatCardResponse A single stat card for the dashboard.
+// StatCardResponse A dashboard stat: what it is, whether it needs a look, why, and where to go.
 type StatCardResponse struct {
-	DeltaLabel     string  `json:"delta_label"`
-	DeltaSentiment string  `json:"delta_sentiment"`
-	Format         string  `json:"format"`
-	Key            string  `json:"key"`
-	Label          string  `json:"label"`
-	Value          float32 `json:"value"`
+	Cause      *string                  `json:"cause"`
+	Href       string                   `json:"href"`
+	Key        string                   `json:"key"`
+	Label      string                   `json:"label"`
+	Severity   StatCardResponseSeverity `json:"severity"`
+	Trend      []float32                `json:"trend"`
+	ValueLabel string                   `json:"value_label"`
 }
+
+// StatCardResponseSeverity defines model for StatCardResponse.Severity.
+type StatCardResponseSeverity string
 
 // StreamAudioConfig Per-camera audio: “live“ publishes it to LiveKit; the rest drives detection.
 type StreamAudioConfig struct {
