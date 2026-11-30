@@ -2274,6 +2274,45 @@ type DashboardPublic struct {
 	Version   *int               `json:"version,omitempty"`
 }
 
+// DashboardShareLinkCreate defines model for DashboardShareLinkCreate.
+type DashboardShareLinkCreate struct {
+	ExpiresInDays float32 `json:"expires_in_days"`
+
+	// Label Who it's for, e.g. 'Supplier: Acme'
+	Label *string `json:"label,omitempty"`
+}
+
+// DashboardShareLinkCreated Returned once, at creation: the only time the token is visible.
+type DashboardShareLinkCreated struct {
+	CreatedAt   string              `json:"created_at"`
+	CreatedById *openapi_types.UUID `json:"created_by_id"`
+	DashboardId openapi_types.UUID  `json:"dashboard_id"`
+	ExpiresAt   string              `json:"expires_at"`
+	Id          openapi_types.UUID  `json:"id"`
+	Label       string              `json:"label"`
+	LastUsedAt  *string             `json:"last_used_at"`
+	RevokedAt   *string             `json:"revoked_at"`
+	Token       string              `json:"token"`
+}
+
+// DashboardShareLinkPublic defines model for DashboardShareLinkPublic.
+type DashboardShareLinkPublic struct {
+	CreatedAt   string              `json:"created_at"`
+	CreatedById *openapi_types.UUID `json:"created_by_id"`
+	DashboardId openapi_types.UUID  `json:"dashboard_id"`
+	ExpiresAt   string              `json:"expires_at"`
+	Id          openapi_types.UUID  `json:"id"`
+	Label       string              `json:"label"`
+	LastUsedAt  *string             `json:"last_used_at"`
+	RevokedAt   *string             `json:"revoked_at"`
+}
+
+// DashboardShareLinksPublic defines model for DashboardShareLinksPublic.
+type DashboardShareLinksPublic struct {
+	Count int                        `json:"count"`
+	Data  []DashboardShareLinkPublic `json:"data"`
+}
+
 // DashboardStatsResponse Response for dashboard stat cards.
 type DashboardStatsResponse struct {
 	Cards []StatCardResponse `json:"cards"`
@@ -4460,6 +4499,21 @@ type DashboardsQueryWidgetParams struct {
 	AccessToken  *string `form:"access_token,omitempty" json:"access_token,omitempty"`
 }
 
+// DashboardsListShareLinksParams defines parameters for DashboardsListShareLinks.
+type DashboardsListShareLinksParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
+// DashboardsCreateShareLinkParams defines parameters for DashboardsCreateShareLink.
+type DashboardsCreateShareLinkParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
+// DashboardsRevokeShareLinkParams defines parameters for DashboardsRevokeShareLink.
+type DashboardsRevokeShareLinkParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
 // DashboardsGetVariableValuesParams defines parameters for DashboardsGetVariableValues.
 type DashboardsGetVariableValuesParams struct {
 	// Variables JSON-encoded current variable values for chaining
@@ -5244,6 +5298,9 @@ type DashboardsImportDashboardJSONRequestBody DashboardsImportDashboardJSONBody
 
 // DashboardsUpdateDashboardJSONRequestBody defines body for DashboardsUpdateDashboard for application/json ContentType.
 type DashboardsUpdateDashboardJSONRequestBody = DashboardUpdate
+
+// DashboardsCreateShareLinkJSONRequestBody defines body for DashboardsCreateShareLink for application/json ContentType.
+type DashboardsCreateShareLinkJSONRequestBody = DashboardShareLinkCreate
 
 // DataSourcesCreateDataSourceJSONRequestBody defines body for DataSourcesCreateDataSource for application/json ContentType.
 type DataSourcesCreateDataSourceJSONRequestBody = DataSourceConnectionCreate
@@ -6513,6 +6570,17 @@ type ClientInterface interface {
 
 	// DashboardsQueryWidget request
 	DashboardsQueryWidget(ctx context.Context, dashboardId openapi_types.UUID, widgetId string, params *DashboardsQueryWidgetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DashboardsListShareLinks request
+	DashboardsListShareLinks(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsListShareLinksParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DashboardsCreateShareLinkWithBody request with any body
+	DashboardsCreateShareLinkWithBody(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsCreateShareLinkParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	DashboardsCreateShareLink(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsCreateShareLinkParams, body DashboardsCreateShareLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DashboardsRevokeShareLink request
+	DashboardsRevokeShareLink(ctx context.Context, dashboardId openapi_types.UUID, linkId openapi_types.UUID, params *DashboardsRevokeShareLinkParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DashboardsGetVariableValues request
 	DashboardsGetVariableValues(ctx context.Context, dashboardId openapi_types.UUID, varName string, params *DashboardsGetVariableValuesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -8774,6 +8842,54 @@ func (c *Client) DashboardsExportDashboard(ctx context.Context, dashboardId open
 
 func (c *Client) DashboardsQueryWidget(ctx context.Context, dashboardId openapi_types.UUID, widgetId string, params *DashboardsQueryWidgetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDashboardsQueryWidgetRequest(c.Server, dashboardId, widgetId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DashboardsListShareLinks(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsListShareLinksParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDashboardsListShareLinksRequest(c.Server, dashboardId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DashboardsCreateShareLinkWithBody(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsCreateShareLinkParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDashboardsCreateShareLinkRequestWithBody(c.Server, dashboardId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DashboardsCreateShareLink(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsCreateShareLinkParams, body DashboardsCreateShareLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDashboardsCreateShareLinkRequest(c.Server, dashboardId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DashboardsRevokeShareLink(ctx context.Context, dashboardId openapi_types.UUID, linkId openapi_types.UUID, params *DashboardsRevokeShareLinkParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDashboardsRevokeShareLinkRequest(c.Server, dashboardId, linkId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -18434,6 +18550,179 @@ func NewDashboardsQueryWidgetRequest(server string, dashboardId openapi_types.UU
 	return req, nil
 }
 
+// NewDashboardsListShareLinksRequest generates requests for DashboardsListShareLinks
+func NewDashboardsListShareLinksRequest(server string, dashboardId openapi_types.UUID, params *DashboardsListShareLinksParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "dashboard_id", dashboardId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/dashboards/%s/share-links", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
+// NewDashboardsCreateShareLinkRequest calls the generic DashboardsCreateShareLink builder with application/json body
+func NewDashboardsCreateShareLinkRequest(server string, dashboardId openapi_types.UUID, params *DashboardsCreateShareLinkParams, body DashboardsCreateShareLinkJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewDashboardsCreateShareLinkRequestWithBody(server, dashboardId, params, "application/json", bodyReader)
+}
+
+// NewDashboardsCreateShareLinkRequestWithBody generates requests for DashboardsCreateShareLink with any type of body
+func NewDashboardsCreateShareLinkRequestWithBody(server string, dashboardId openapi_types.UUID, params *DashboardsCreateShareLinkParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "dashboard_id", dashboardId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/dashboards/%s/share-links", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
+// NewDashboardsRevokeShareLinkRequest generates requests for DashboardsRevokeShareLink
+func NewDashboardsRevokeShareLinkRequest(server string, dashboardId openapi_types.UUID, linkId openapi_types.UUID, params *DashboardsRevokeShareLinkParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "dashboard_id", dashboardId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "link_id", linkId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/dashboards/%s/share-links/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
 // NewDashboardsGetVariableValuesRequest generates requests for DashboardsGetVariableValues
 func NewDashboardsGetVariableValuesRequest(server string, dashboardId openapi_types.UUID, varName string, params *DashboardsGetVariableValuesParams) (*http.Request, error) {
 	var err error
@@ -26467,6 +26756,17 @@ type ClientWithResponsesInterface interface {
 	// DashboardsQueryWidgetWithResponse request
 	DashboardsQueryWidgetWithResponse(ctx context.Context, dashboardId openapi_types.UUID, widgetId string, params *DashboardsQueryWidgetParams, reqEditors ...RequestEditorFn) (*DashboardsQueryWidgetResponse, error)
 
+	// DashboardsListShareLinksWithResponse request
+	DashboardsListShareLinksWithResponse(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsListShareLinksParams, reqEditors ...RequestEditorFn) (*DashboardsListShareLinksResponse, error)
+
+	// DashboardsCreateShareLinkWithBodyWithResponse request with any body
+	DashboardsCreateShareLinkWithBodyWithResponse(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsCreateShareLinkParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DashboardsCreateShareLinkResponse, error)
+
+	DashboardsCreateShareLinkWithResponse(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsCreateShareLinkParams, body DashboardsCreateShareLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*DashboardsCreateShareLinkResponse, error)
+
+	// DashboardsRevokeShareLinkWithResponse request
+	DashboardsRevokeShareLinkWithResponse(ctx context.Context, dashboardId openapi_types.UUID, linkId openapi_types.UUID, params *DashboardsRevokeShareLinkParams, reqEditors ...RequestEditorFn) (*DashboardsRevokeShareLinkResponse, error)
+
 	// DashboardsGetVariableValuesWithResponse request
 	DashboardsGetVariableValuesWithResponse(ctx context.Context, dashboardId openapi_types.UUID, varName string, params *DashboardsGetVariableValuesParams, reqEditors ...RequestEditorFn) (*DashboardsGetVariableValuesResponse, error)
 
@@ -29612,6 +29912,75 @@ func (r DashboardsQueryWidgetResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r DashboardsQueryWidgetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type DashboardsListShareLinksResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *DashboardShareLinksPublic
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r DashboardsListShareLinksResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DashboardsListShareLinksResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type DashboardsCreateShareLinkResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *DashboardShareLinkCreated
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r DashboardsCreateShareLinkResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DashboardsCreateShareLinkResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type DashboardsRevokeShareLinkResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *DashboardShareLinkPublic
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r DashboardsRevokeShareLinkResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DashboardsRevokeShareLinkResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -33954,6 +34323,41 @@ func (c *ClientWithResponses) DashboardsQueryWidgetWithResponse(ctx context.Cont
 		return nil, err
 	}
 	return ParseDashboardsQueryWidgetResponse(rsp)
+}
+
+// DashboardsListShareLinksWithResponse request returning *DashboardsListShareLinksResponse
+func (c *ClientWithResponses) DashboardsListShareLinksWithResponse(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsListShareLinksParams, reqEditors ...RequestEditorFn) (*DashboardsListShareLinksResponse, error) {
+	rsp, err := c.DashboardsListShareLinks(ctx, dashboardId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDashboardsListShareLinksResponse(rsp)
+}
+
+// DashboardsCreateShareLinkWithBodyWithResponse request with arbitrary body returning *DashboardsCreateShareLinkResponse
+func (c *ClientWithResponses) DashboardsCreateShareLinkWithBodyWithResponse(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsCreateShareLinkParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DashboardsCreateShareLinkResponse, error) {
+	rsp, err := c.DashboardsCreateShareLinkWithBody(ctx, dashboardId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDashboardsCreateShareLinkResponse(rsp)
+}
+
+func (c *ClientWithResponses) DashboardsCreateShareLinkWithResponse(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsCreateShareLinkParams, body DashboardsCreateShareLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*DashboardsCreateShareLinkResponse, error) {
+	rsp, err := c.DashboardsCreateShareLink(ctx, dashboardId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDashboardsCreateShareLinkResponse(rsp)
+}
+
+// DashboardsRevokeShareLinkWithResponse request returning *DashboardsRevokeShareLinkResponse
+func (c *ClientWithResponses) DashboardsRevokeShareLinkWithResponse(ctx context.Context, dashboardId openapi_types.UUID, linkId openapi_types.UUID, params *DashboardsRevokeShareLinkParams, reqEditors ...RequestEditorFn) (*DashboardsRevokeShareLinkResponse, error) {
+	rsp, err := c.DashboardsRevokeShareLink(ctx, dashboardId, linkId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDashboardsRevokeShareLinkResponse(rsp)
 }
 
 // DashboardsGetVariableValuesWithResponse request returning *DashboardsGetVariableValuesResponse
@@ -39225,6 +39629,105 @@ func ParseDashboardsQueryWidgetResponse(rsp *http.Response) (*DashboardsQueryWid
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest RawQueryResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDashboardsListShareLinksResponse parses an HTTP response from a DashboardsListShareLinksWithResponse call
+func ParseDashboardsListShareLinksResponse(rsp *http.Response) (*DashboardsListShareLinksResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DashboardsListShareLinksResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DashboardShareLinksPublic
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDashboardsCreateShareLinkResponse parses an HTTP response from a DashboardsCreateShareLinkWithResponse call
+func ParseDashboardsCreateShareLinkResponse(rsp *http.Response) (*DashboardsCreateShareLinkResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DashboardsCreateShareLinkResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DashboardShareLinkCreated
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDashboardsRevokeShareLinkResponse parses an HTTP response from a DashboardsRevokeShareLinkWithResponse call
+func ParseDashboardsRevokeShareLinkResponse(rsp *http.Response) (*DashboardsRevokeShareLinkResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DashboardsRevokeShareLinkResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DashboardShareLinkPublic
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

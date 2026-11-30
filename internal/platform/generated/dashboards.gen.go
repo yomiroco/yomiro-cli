@@ -57,6 +57,44 @@ func NewDashboardsCmd(getClient func() *client.ClientWithResponses) *cobra.Comma
 	}
 
 	{
+		var params client.DashboardsCreateShareLinkParams
+		var bodyJSON string
+		var skeleton bool
+		cmd := &cobra.Command{
+			Use:   "create-share-link <dashboardId>",
+			Short: "Create Share Link",
+			Long:  "Create Share Link.\n\nRequest body fields:\n  expires_in_days  number  required\n  label            string  optional  Who it's for, e.g. 'Supplier: Acme'\n\nRun with --skeleton to print a starter JSON template you can edit\nand replay via --json-body @body.json.\n",
+			Args:  cobra.ExactArgs(1),
+			RunE: func(cmd *cobra.Command, args []string) error {
+				if skeleton {
+					fmt.Fprintln(cmd.OutOrStdout(), "{\n  \"expires_in_days\": 0,\n  \"label\": null\n}")
+					return nil
+				}
+				ctx := cmd.Context()
+				_arg0, err := uuid.Parse(args[0])
+				if err != nil {
+					return fmt.Errorf("path arg <dashboardId>: %w", err)
+				}
+				var body client.DashboardsCreateShareLinkJSONRequestBody
+				if err := bindings.LoadJSONBody(bodyJSON, &body); err != nil {
+					return err
+				}
+				resp, err := getClient().DashboardsCreateShareLinkWithResponse(ctx, _arg0, &params, body)
+				if err != nil {
+					return err
+				}
+				return output.RenderResponse(cmd, resp)
+			},
+		}
+		bindings.DefineQueryFlags(cmd, &params)
+		cmd.Flags().StringVar(&bodyJSON, "json-body", "", "Request body as JSON (literal or @file)")
+		cmd.Flags().BoolVar(&skeleton, "skeleton", false, "Print a JSON skeleton of the request body and exit")
+		cmd.MarkFlagsOneRequired("json-body", "skeleton")
+		cmd.MarkFlagsMutuallyExclusive("json-body", "skeleton")
+		root.AddCommand(cmd)
+	}
+
+	{
 		var params client.DashboardsDeleteDashboardParams
 		cmd := &cobra.Command{
 			Use:   "delete <dashboardId>",
@@ -310,6 +348,29 @@ func NewDashboardsCmd(getClient func() *client.ClientWithResponses) *cobra.Comma
 	}
 
 	{
+		var params client.DashboardsListShareLinksParams
+		cmd := &cobra.Command{
+			Use:   "list-share-links <dashboardId>",
+			Short: "List Share Links",
+			Args:  cobra.ExactArgs(1),
+			RunE: func(cmd *cobra.Command, args []string) error {
+				ctx := cmd.Context()
+				_arg0, err := uuid.Parse(args[0])
+				if err != nil {
+					return fmt.Errorf("path arg <dashboardId>: %w", err)
+				}
+				resp, err := getClient().DashboardsListShareLinksWithResponse(ctx, _arg0, &params)
+				if err != nil {
+					return err
+				}
+				return output.RenderResponse(cmd, resp)
+			},
+		}
+		bindings.DefineQueryFlags(cmd, &params)
+		root.AddCommand(cmd)
+	}
+
+	{
 		cmd := &cobra.Command{
 			Use:   "list-templates",
 			Short: "List Templates",
@@ -389,6 +450,33 @@ func NewDashboardsCmd(getClient func() *client.ClientWithResponses) *cobra.Comma
 					return fmt.Errorf("path arg <version>: %w", err)
 				}
 				resp, err := getClient().DashboardsRestoreVersionWithResponse(ctx, _arg0, _arg1, &params)
+				if err != nil {
+					return err
+				}
+				return output.RenderResponse(cmd, resp)
+			},
+		}
+		bindings.DefineQueryFlags(cmd, &params)
+		root.AddCommand(cmd)
+	}
+
+	{
+		var params client.DashboardsRevokeShareLinkParams
+		cmd := &cobra.Command{
+			Use:   "revoke-share-link <dashboardId> <linkId>",
+			Short: "Revoke Share Link",
+			Args:  cobra.ExactArgs(2),
+			RunE: func(cmd *cobra.Command, args []string) error {
+				ctx := cmd.Context()
+				_arg0, err := uuid.Parse(args[0])
+				if err != nil {
+					return fmt.Errorf("path arg <dashboardId>: %w", err)
+				}
+				_arg1, err := uuid.Parse(args[1])
+				if err != nil {
+					return fmt.Errorf("path arg <linkId>: %w", err)
+				}
+				resp, err := getClient().DashboardsRevokeShareLinkWithResponse(ctx, _arg0, _arg1, &params)
 				if err != nil {
 					return err
 				}
