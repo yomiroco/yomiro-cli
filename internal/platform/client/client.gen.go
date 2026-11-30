@@ -119,6 +119,33 @@ func (e AgentRole) Valid() bool {
 	}
 }
 
+// Defines values for AlertState.
+const (
+	AlertStateAlerting AlertState = "alerting"
+	AlertStateError    AlertState = "error"
+	AlertStateNoData   AlertState = "no_data"
+	AlertStateOk       AlertState = "ok"
+	AlertStatePending  AlertState = "pending"
+)
+
+// Valid indicates whether the value is a known member of the AlertState enum.
+func (e AlertState) Valid() bool {
+	switch e {
+	case AlertStateAlerting:
+		return true
+	case AlertStateError:
+		return true
+	case AlertStateNoData:
+		return true
+	case AlertStateOk:
+		return true
+	case AlertStatePending:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ApiKeyScope.
 const (
 	AgentsChat      ApiKeyScope = "agents:chat"
@@ -172,19 +199,19 @@ func (e ApiKeyScope) Valid() bool {
 
 // Defines values for CameraImagePublicReviewState.
 const (
-	Approved CameraImagePublicReviewState = "approved"
-	Pending  CameraImagePublicReviewState = "pending"
-	Rejected CameraImagePublicReviewState = "rejected"
+	CameraImagePublicReviewStateApproved CameraImagePublicReviewState = "approved"
+	CameraImagePublicReviewStatePending  CameraImagePublicReviewState = "pending"
+	CameraImagePublicReviewStateRejected CameraImagePublicReviewState = "rejected"
 )
 
 // Valid indicates whether the value is a known member of the CameraImagePublicReviewState enum.
 func (e CameraImagePublicReviewState) Valid() bool {
 	switch e {
-	case Approved:
+	case CameraImagePublicReviewStateApproved:
 		return true
-	case Pending:
+	case CameraImagePublicReviewStatePending:
 		return true
-	case Rejected:
+	case CameraImagePublicReviewStateRejected:
 		return true
 	default:
 		return false
@@ -566,6 +593,27 @@ func (e ModelType) Valid() bool {
 	case ModelTypeSam3Lite:
 		return true
 	case ModelTypeYolo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NoDataState.
+const (
+	Alerting NoDataState = "alerting"
+	Keep     NoDataState = "keep"
+	Ok       NoDataState = "ok"
+)
+
+// Valid indicates whether the value is a known member of the NoDataState enum.
+func (e NoDataState) Valid() bool {
+	switch e {
+	case Alerting:
+		return true
+	case Keep:
+		return true
+	case Ok:
 		return true
 	default:
 		return false
@@ -1130,8 +1178,8 @@ type AlertEventPublic struct {
 	TenantId    openapi_types.UUID `json:"tenant_id"`
 	TriggeredAt string             `json:"triggered_at"`
 
-	// Value The measured value that triggered the alert
-	Value float32 `json:"value"`
+	// Value The measured value; none when it fired on missing data
+	Value *float32 `json:"value,omitempty"`
 }
 
 // AlertEventsPublic Schema for listing alert events.
@@ -1161,11 +1209,20 @@ type AlertRuleCreate struct {
 	// Name Human-readable rule name
 	Name string `json:"name"`
 
+	// NoDataState What a measurement with no data means: all clear, a breach, or no change.
+	NoDataState *NoDataState `json:"no_data_state,omitempty"`
+
 	// NotificationChannels MQTT notification channels; webhooks are tenant webhook endpoints
 	NotificationChannels *[]map[string]interface{} `json:"notification_channels,omitempty"`
 
+	// Notify People a rule or report names explicitly; they get in-app and email.
+	Notify *NotifyTargets `json:"notify,omitempty"`
+
 	// OpenIncident Open (or join) an incident each time the rule fires
 	OpenIncident *bool `json:"open_incident,omitempty"`
+
+	// PendingSeconds Fire only after breaching this long; 0 fires at once
+	PendingSeconds *int `json:"pending_seconds,omitempty"`
 
 	// Severity Alert severity level
 	Severity          *string             `json:"severity,omitempty"`
@@ -1220,19 +1277,35 @@ type AlertRulePublic struct {
 	// EvaluationIntervalSeconds How often to check (seconds)
 	EvaluationIntervalSeconds *int               `json:"evaluation_interval_seconds,omitempty"`
 	Id                        openapi_types.UUID `json:"id"`
+	LastError                 *string            `json:"last_error"`
+	LastEvaluatedAt           *string            `json:"last_evaluated_at"`
+	LastValue                 *float32           `json:"last_value"`
 
 	// Name Human-readable rule name
-	Name                 string                    `json:"name"`
+	Name string `json:"name"`
+
+	// NoDataState What a measurement with no data means: all clear, a breach, or no change.
+	NoDataState          *NoDataState              `json:"no_data_state,omitempty"`
 	NotificationChannels *[]map[string]interface{} `json:"notification_channels"`
+
+	// Notify People a rule or report names explicitly; they get in-app and email.
+	Notify NotifyTargets `json:"notify"`
 
 	// OpenIncident Open (or join) an incident each time the rule fires
 	OpenIncident *bool `json:"open_incident,omitempty"`
+
+	// PendingSeconds Fire only after breaching this long; 0 fires at once
+	PendingSeconds *int `json:"pending_seconds,omitempty"`
 
 	// Severity Alert severity level
 	Severity          *string             `json:"severity,omitempty"`
 	SourceDashboardId *openapi_types.UUID `json:"source_dashboard_id,omitempty"`
 	SourceWidgetId    *string             `json:"source_widget_id,omitempty"`
-	TenantId          openapi_types.UUID  `json:"tenant_id"`
+
+	// State Where the rule stands. Only pending and alerting are abnormal.
+	State      AlertState         `json:"state"`
+	StateSince *string            `json:"state_since"`
+	TenantId   openapi_types.UUID `json:"tenant_id"`
 
 	// Threshold Comparison value
 	Threshold float32 `json:"threshold"`
@@ -1253,10 +1326,17 @@ type AlertRuleUpdate struct {
 	Enabled                   *bool                      `json:"enabled,omitempty"`
 	EvaluationIntervalSeconds *int                       `json:"evaluation_interval_seconds,omitempty"`
 	Name                      *string                    `json:"name,omitempty"`
-	NotificationChannels      *[]map[string]interface{}  `json:"notification_channels,omitempty"`
-	OpenIncident              *bool                      `json:"open_incident,omitempty"`
-	Severity                  *string                    `json:"severity,omitempty"`
-	Threshold                 *float32                   `json:"threshold,omitempty"`
+
+	// NoDataState What a measurement with no data means: all clear, a breach, or no change.
+	NoDataState          *NoDataState              `json:"no_data_state,omitempty"`
+	NotificationChannels *[]map[string]interface{} `json:"notification_channels,omitempty"`
+
+	// Notify People a rule or report names explicitly; they get in-app and email.
+	Notify         *NotifyTargets `json:"notify,omitempty"`
+	OpenIncident   *bool          `json:"open_incident,omitempty"`
+	PendingSeconds *int           `json:"pending_seconds,omitempty"`
+	Severity       *string        `json:"severity,omitempty"`
+	Threshold      *float32       `json:"threshold,omitempty"`
 }
 
 // AlertRuleUpdate_Condition defines model for AlertRuleUpdate.Condition.
@@ -1269,6 +1349,9 @@ type AlertRulesPublic struct {
 	Count int               `json:"count"`
 	Data  []AlertRulePublic `json:"data"`
 }
+
+// AlertState Where the rule stands. Only pending and alerting are abnormal.
+type AlertState string
 
 // AnnotationLabelCreate Properties to receive on annotation label creation.
 type AnnotationLabelCreate struct {
@@ -2817,6 +2900,9 @@ type ModelUsage struct {
 	ModelId    string `json:"model_id"`
 }
 
+// NoDataState What a measurement with no data means: all clear, a breach, or no change.
+type NoDataState string
+
 // NotificationChannel defines model for NotificationChannel.
 type NotificationChannel string
 
@@ -2848,6 +2934,12 @@ type NotificationSubscription struct {
 // NotificationSubscriptionsUpdate defines model for NotificationSubscriptionsUpdate.
 type NotificationSubscriptionsUpdate struct {
 	Subscriptions []NotificationSubscription `json:"subscriptions"`
+}
+
+// NotifyTargets People a rule or report names explicitly; they get in-app and email.
+type NotifyTargets struct {
+	TeamIds *[]openapi_types.UUID `json:"team_ids,omitempty"`
+	UserIds *[]openapi_types.UUID `json:"user_ids,omitempty"`
 }
 
 // Option defines model for Option.
