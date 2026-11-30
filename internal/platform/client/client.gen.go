@@ -3392,6 +3392,17 @@ type RevealedStream struct {
 	RtspUrl  string `json:"rtsp_url"`
 }
 
+// ScheduleReport Daily at one time, or at each shift start (several times, on the same minute).
+type ScheduleReport struct {
+	// Notify People a rule or report names explicitly; they get in-app and email.
+	Notify    *NotifyTargets `json:"notify,omitempty"`
+	TimeRange *string        `json:"time_range,omitempty"`
+
+	// Times HH:MM in the tenant's timezone
+	Times        []string `json:"times"`
+	WeekdaysOnly *bool    `json:"weekdays_only,omitempty"`
+}
+
 // ScopeFilter Where to measure. Kinds combine as AND; ids within a kind as OR. Empty means tenant-wide.
 type ScopeFilter struct {
 	CameraIds      *[]string             `json:"camera_ids,omitempty"`
@@ -4499,6 +4510,16 @@ type DashboardsQueryWidgetParams struct {
 	AccessToken  *string `form:"access_token,omitempty" json:"access_token,omitempty"`
 }
 
+// DashboardsListReportsParams defines parameters for DashboardsListReports.
+type DashboardsListReportsParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
+// DashboardsScheduleReportParams defines parameters for DashboardsScheduleReport.
+type DashboardsScheduleReportParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
 // DashboardsListShareLinksParams defines parameters for DashboardsListShareLinks.
 type DashboardsListShareLinksParams struct {
 	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
@@ -5298,6 +5319,9 @@ type DashboardsImportDashboardJSONRequestBody DashboardsImportDashboardJSONBody
 
 // DashboardsUpdateDashboardJSONRequestBody defines body for DashboardsUpdateDashboard for application/json ContentType.
 type DashboardsUpdateDashboardJSONRequestBody = DashboardUpdate
+
+// DashboardsScheduleReportJSONRequestBody defines body for DashboardsScheduleReport for application/json ContentType.
+type DashboardsScheduleReportJSONRequestBody = ScheduleReport
 
 // DashboardsCreateShareLinkJSONRequestBody defines body for DashboardsCreateShareLink for application/json ContentType.
 type DashboardsCreateShareLinkJSONRequestBody = DashboardShareLinkCreate
@@ -6570,6 +6594,14 @@ type ClientInterface interface {
 
 	// DashboardsQueryWidget request
 	DashboardsQueryWidget(ctx context.Context, dashboardId openapi_types.UUID, widgetId string, params *DashboardsQueryWidgetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DashboardsListReports request
+	DashboardsListReports(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsListReportsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DashboardsScheduleReportWithBody request with any body
+	DashboardsScheduleReportWithBody(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsScheduleReportParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	DashboardsScheduleReport(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsScheduleReportParams, body DashboardsScheduleReportJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DashboardsListShareLinks request
 	DashboardsListShareLinks(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsListShareLinksParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -8842,6 +8874,42 @@ func (c *Client) DashboardsExportDashboard(ctx context.Context, dashboardId open
 
 func (c *Client) DashboardsQueryWidget(ctx context.Context, dashboardId openapi_types.UUID, widgetId string, params *DashboardsQueryWidgetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDashboardsQueryWidgetRequest(c.Server, dashboardId, widgetId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DashboardsListReports(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsListReportsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDashboardsListReportsRequest(c.Server, dashboardId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DashboardsScheduleReportWithBody(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsScheduleReportParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDashboardsScheduleReportRequestWithBody(c.Server, dashboardId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DashboardsScheduleReport(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsScheduleReportParams, body DashboardsScheduleReportJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDashboardsScheduleReportRequest(c.Server, dashboardId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -18550,6 +18618,121 @@ func NewDashboardsQueryWidgetRequest(server string, dashboardId openapi_types.UU
 	return req, nil
 }
 
+// NewDashboardsListReportsRequest generates requests for DashboardsListReports
+func NewDashboardsListReportsRequest(server string, dashboardId openapi_types.UUID, params *DashboardsListReportsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "dashboard_id", dashboardId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/dashboards/%s/reports", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
+// NewDashboardsScheduleReportRequest calls the generic DashboardsScheduleReport builder with application/json body
+func NewDashboardsScheduleReportRequest(server string, dashboardId openapi_types.UUID, params *DashboardsScheduleReportParams, body DashboardsScheduleReportJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewDashboardsScheduleReportRequestWithBody(server, dashboardId, params, "application/json", bodyReader)
+}
+
+// NewDashboardsScheduleReportRequestWithBody generates requests for DashboardsScheduleReport with any type of body
+func NewDashboardsScheduleReportRequestWithBody(server string, dashboardId openapi_types.UUID, params *DashboardsScheduleReportParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "dashboard_id", dashboardId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/dashboards/%s/reports", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
 // NewDashboardsListShareLinksRequest generates requests for DashboardsListShareLinks
 func NewDashboardsListShareLinksRequest(server string, dashboardId openapi_types.UUID, params *DashboardsListShareLinksParams) (*http.Request, error) {
 	var err error
@@ -26756,6 +26939,14 @@ type ClientWithResponsesInterface interface {
 	// DashboardsQueryWidgetWithResponse request
 	DashboardsQueryWidgetWithResponse(ctx context.Context, dashboardId openapi_types.UUID, widgetId string, params *DashboardsQueryWidgetParams, reqEditors ...RequestEditorFn) (*DashboardsQueryWidgetResponse, error)
 
+	// DashboardsListReportsWithResponse request
+	DashboardsListReportsWithResponse(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsListReportsParams, reqEditors ...RequestEditorFn) (*DashboardsListReportsResponse, error)
+
+	// DashboardsScheduleReportWithBodyWithResponse request with any body
+	DashboardsScheduleReportWithBodyWithResponse(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsScheduleReportParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DashboardsScheduleReportResponse, error)
+
+	DashboardsScheduleReportWithResponse(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsScheduleReportParams, body DashboardsScheduleReportJSONRequestBody, reqEditors ...RequestEditorFn) (*DashboardsScheduleReportResponse, error)
+
 	// DashboardsListShareLinksWithResponse request
 	DashboardsListShareLinksWithResponse(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsListShareLinksParams, reqEditors ...RequestEditorFn) (*DashboardsListShareLinksResponse, error)
 
@@ -29912,6 +30103,52 @@ func (r DashboardsQueryWidgetResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r DashboardsQueryWidgetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type DashboardsListReportsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AgentHeartbeatTasksPublic
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r DashboardsListReportsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DashboardsListReportsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type DashboardsScheduleReportResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AgentHeartbeatTaskPublic
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r DashboardsScheduleReportResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DashboardsScheduleReportResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -34323,6 +34560,32 @@ func (c *ClientWithResponses) DashboardsQueryWidgetWithResponse(ctx context.Cont
 		return nil, err
 	}
 	return ParseDashboardsQueryWidgetResponse(rsp)
+}
+
+// DashboardsListReportsWithResponse request returning *DashboardsListReportsResponse
+func (c *ClientWithResponses) DashboardsListReportsWithResponse(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsListReportsParams, reqEditors ...RequestEditorFn) (*DashboardsListReportsResponse, error) {
+	rsp, err := c.DashboardsListReports(ctx, dashboardId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDashboardsListReportsResponse(rsp)
+}
+
+// DashboardsScheduleReportWithBodyWithResponse request with arbitrary body returning *DashboardsScheduleReportResponse
+func (c *ClientWithResponses) DashboardsScheduleReportWithBodyWithResponse(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsScheduleReportParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DashboardsScheduleReportResponse, error) {
+	rsp, err := c.DashboardsScheduleReportWithBody(ctx, dashboardId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDashboardsScheduleReportResponse(rsp)
+}
+
+func (c *ClientWithResponses) DashboardsScheduleReportWithResponse(ctx context.Context, dashboardId openapi_types.UUID, params *DashboardsScheduleReportParams, body DashboardsScheduleReportJSONRequestBody, reqEditors ...RequestEditorFn) (*DashboardsScheduleReportResponse, error) {
+	rsp, err := c.DashboardsScheduleReport(ctx, dashboardId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDashboardsScheduleReportResponse(rsp)
 }
 
 // DashboardsListShareLinksWithResponse request returning *DashboardsListShareLinksResponse
@@ -39629,6 +39892,72 @@ func ParseDashboardsQueryWidgetResponse(rsp *http.Response) (*DashboardsQueryWid
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest RawQueryResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDashboardsListReportsResponse parses an HTTP response from a DashboardsListReportsWithResponse call
+func ParseDashboardsListReportsResponse(rsp *http.Response) (*DashboardsListReportsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DashboardsListReportsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AgentHeartbeatTasksPublic
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDashboardsScheduleReportResponse parses an HTTP response from a DashboardsScheduleReportWithResponse call
+func ParseDashboardsScheduleReportResponse(rsp *http.Response) (*DashboardsScheduleReportResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DashboardsScheduleReportResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AgentHeartbeatTaskPublic
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

@@ -348,6 +348,29 @@ func NewDashboardsCmd(getClient func() *client.ClientWithResponses) *cobra.Comma
 	}
 
 	{
+		var params client.DashboardsListReportsParams
+		cmd := &cobra.Command{
+			Use:   "list-reports <dashboardId>",
+			Short: "List Reports",
+			Args:  cobra.ExactArgs(1),
+			RunE: func(cmd *cobra.Command, args []string) error {
+				ctx := cmd.Context()
+				_arg0, err := uuid.Parse(args[0])
+				if err != nil {
+					return fmt.Errorf("path arg <dashboardId>: %w", err)
+				}
+				resp, err := getClient().DashboardsListReportsWithResponse(ctx, _arg0, &params)
+				if err != nil {
+					return err
+				}
+				return output.RenderResponse(cmd, resp)
+			},
+		}
+		bindings.DefineQueryFlags(cmd, &params)
+		root.AddCommand(cmd)
+	}
+
+	{
 		var params client.DashboardsListShareLinksParams
 		cmd := &cobra.Command{
 			Use:   "list-share-links <dashboardId>",
@@ -484,6 +507,44 @@ func NewDashboardsCmd(getClient func() *client.ClientWithResponses) *cobra.Comma
 			},
 		}
 		bindings.DefineQueryFlags(cmd, &params)
+		root.AddCommand(cmd)
+	}
+
+	{
+		var params client.DashboardsScheduleReportParams
+		var bodyJSON string
+		var skeleton bool
+		cmd := &cobra.Command{
+			Use:   "schedule-report <dashboardId>",
+			Short: "Schedule Report",
+			Long:  "Schedule Report.\n\nRequest body fields:\n  notify         object   optional  People a rule or report names explicitly; they get in-app and email.\n  time_range     string   optional\n  times          array    required  HH:MM in the tenant's timezone\n  weekdays_only  boolean  optional\n\nRun with --skeleton to print a starter JSON template you can edit\nand replay via --json-body @body.json.\n",
+			Args:  cobra.ExactArgs(1),
+			RunE: func(cmd *cobra.Command, args []string) error {
+				if skeleton {
+					fmt.Fprintln(cmd.OutOrStdout(), "{\n  \"notify\": null,\n  \"time_range\": null,\n  \"times\": [],\n  \"weekdays_only\": null\n}")
+					return nil
+				}
+				ctx := cmd.Context()
+				_arg0, err := uuid.Parse(args[0])
+				if err != nil {
+					return fmt.Errorf("path arg <dashboardId>: %w", err)
+				}
+				var body client.DashboardsScheduleReportJSONRequestBody
+				if err := bindings.LoadJSONBody(bodyJSON, &body); err != nil {
+					return err
+				}
+				resp, err := getClient().DashboardsScheduleReportWithResponse(ctx, _arg0, &params, body)
+				if err != nil {
+					return err
+				}
+				return output.RenderResponse(cmd, resp)
+			},
+		}
+		bindings.DefineQueryFlags(cmd, &params)
+		cmd.Flags().StringVar(&bodyJSON, "json-body", "", "Request body as JSON (literal or @file)")
+		cmd.Flags().BoolVar(&skeleton, "skeleton", false, "Print a JSON skeleton of the request body and exit")
+		cmd.MarkFlagsOneRequired("json-body", "skeleton")
+		cmd.MarkFlagsMutuallyExclusive("json-body", "skeleton")
 		root.AddCommand(cmd)
 	}
 
