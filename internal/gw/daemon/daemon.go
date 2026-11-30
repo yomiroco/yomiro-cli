@@ -21,6 +21,7 @@ import (
 	"github.com/yomiroco/yomiro-cli/internal/gw/connregistry"
 	"github.com/yomiroco/yomiro-cli/internal/gw/control"
 	"github.com/yomiroco/yomiro-cli/internal/gw/dbproxy"
+	"github.com/yomiroco/yomiro-cli/internal/gw/ingest"
 	"github.com/yomiroco/yomiro-cli/internal/gw/tunnel"
 	"github.com/zalando/go-keyring"
 )
@@ -49,6 +50,10 @@ type Daemon struct {
 	// sleep (via the select in Run).
 	reloadCh chan struct{}
 	paused   atomic.Bool
+
+	// ingest reads OPC-UA/Modbus endpoints per the platform's ingest_config. It
+	// outlives tunnel reconnects so readings buffer while the tunnel is down.
+	ingest *ingest.Runner
 }
 
 // New builds a Daemon from a parsed config + an open Postgres pool (pool may be
@@ -60,6 +65,7 @@ func New(cfg *config.GwConfig, pool *pgxpool.Pool) *Daemon {
 		d.pool.Store(pool)
 	}
 	d.resolver.Store(connregistry.Build(cfg.Connectors.Enabled))
+	d.ingest = ingest.NewRunner(time.Duration(cfg.Daemon.ReconnectMaxBackoffS)*time.Second, nil)
 	return d
 }
 
@@ -92,6 +98,9 @@ func (d *Daemon) Run(ctx context.Context) error {
 		return fmt.Errorf("listen control socket: %w", err)
 	}
 	defer srv.Close()
+
+	d.ingest.Log = d.logw()
+	d.ingest.Start(ctx)
 
 	backoff := time.Second
 	maxBackoff := time.Duration(d.config().Daemon.ReconnectMaxBackoffS) * time.Second
@@ -179,11 +188,14 @@ func (d *Daemon) runOnce(ctx context.Context) error {
 		},
 		Handlers:          d.handlers(pp),
 		HeartbeatInterval: time.Duration(cfg.Daemon.HeartbeatIntervalS) * time.Second,
+		OnIngestConfig:    d.ingest.Apply,
 	}
 	d.mu.Lock()
 	d.current = client
 	d.mu.Unlock()
+	d.ingest.SetSender(func(ctx context.Context, batch tunnel.SensorReadings) error { return client.Send(ctx, batch) })
 	defer func() {
+		d.ingest.SetSender(nil)
 		d.mu.Lock()
 		d.current = nil
 		d.mu.Unlock()
@@ -195,7 +207,7 @@ func (d *Daemon) buildManifest() *tunnel.Manifest {
 	cfg := d.config()
 	m := &tunnel.Manifest{
 		Connectors: cfg.Connectors.Enabled,
-		Tools:      []string{"status", "scan", "inspect", "configure", "verify", "query", "introspect"},
+		Tools:      []string{"status", "scan", "inspect", "configure", "verify", "query", "introspect", "ingest_test_read"},
 	}
 	if cfg.Database.URL != "" {
 		m.Database = &tunnel.DatabaseManifest{
@@ -324,6 +336,17 @@ func (d *Daemon) handlers(pp *dbproxy.PgProxy) map[string]tunnel.Handler {
 				return nil, trace, err
 			}
 			return map[string]any{"tables": schema}, trace, nil
+		},
+		"ingest_test_read": func(ctx context.Context, params json.RawMessage) (map[string]any, []tunnel.TraceStep, error) {
+			var m tunnel.IngestMapping
+			if err := json.Unmarshal(params, &m); err != nil {
+				return nil, nil, err
+			}
+			values, err := ingest.ReadOnce(ctx, m)
+			if err != nil {
+				return nil, nil, err
+			}
+			return map[string]any{"values": values}, nil, nil
 		},
 		"verify": func(ctx context.Context, params json.RawMessage) (map[string]any, []tunnel.TraceStep, error) {
 			var p struct {

@@ -3,6 +3,7 @@ package tunnel
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"sync"
 	"time"
@@ -23,6 +24,9 @@ type Client struct {
 
 	HeartbeatInterval time.Duration
 	WorkerLimit       int
+
+	// OnIngestConfig receives each ingest_config frame the platform sends.
+	OnIngestConfig func(IngestConfig)
 
 	conn    *websocket.Conn
 	mu      sync.Mutex
@@ -45,8 +49,15 @@ func (c *Client) Run(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("dial: %w", err)
 	}
+	c.mu.Lock()
 	c.conn = conn
-	defer conn.Close(websocket.StatusNormalClosure, "")
+	c.mu.Unlock()
+	defer func() {
+		c.mu.Lock()
+		c.conn = nil
+		c.mu.Unlock()
+		conn.Close(websocket.StatusNormalClosure, "")
+	}()
 
 	c.Auth.Type = "auth"
 	if err := writeJSON(ctx, conn, c.Auth); err != nil {
@@ -86,6 +97,11 @@ func (c *Client) Run(ctx context.Context) error {
 			var req ToolRequest
 			_ = json.Unmarshal(data, &req)
 			jobs <- req
+		case "ingest_config":
+			var cfg IngestConfig
+			if err := json.Unmarshal(data, &cfg); err == nil && c.OnIngestConfig != nil {
+				c.OnIngestConfig(cfg)
+			}
 		case "control":
 			// pause/resume from platform side — daemon handles via control socket too,
 			// but if platform sends, we acknowledge.
@@ -133,8 +149,16 @@ func (c *Client) heartbeatLoop(ctx context.Context) {
 func (c *Client) send(ctx context.Context, v any) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if c.conn == nil {
+		return errNotConnected
+	}
 	return writeJSON(ctx, c.conn, v)
 }
+
+// Send writes one frame to the platform; it fails while the tunnel is down.
+func (c *Client) Send(ctx context.Context, v any) error { return c.send(ctx, v) }
+
+var errNotConnected = errors.New("tunnel not connected")
 
 func writeJSON(ctx context.Context, conn *websocket.Conn, v any) error {
 	b, err := json.Marshal(v)

@@ -395,7 +395,19 @@ never advertise a column the query path would reject.
 version, manifest), runs a heartbeat loop, and fans incoming `tool_request`
 messages out to a worker pool that calls the registered handlers, replying
 `tool_response`/`tool_error`. `Run` returns on transport error or ctx cancel — the
-*daemon* owns the reconnect loop, not the client.
+*daemon* owns the reconnect loop, not the client. An `ingest_config` frame goes to
+`OnIngestConfig`; `Send` writes any frame and fails while disconnected.
+
+### Plant-data ingest
+
+[`ingest/runner.go`](internal/gw/ingest/runner.go) runs one worker per mapping the
+platform's `ingest_config` lists: an OPC-UA subscription (publishing interval = the
+fastest point's) or a Modbus poll per interval (contiguous registers read together,
+big-endian words). Values are scaled, buffered (10 000, oldest dropped while the tunnel
+is down, counted in `dropped`) and sent as `sensor_readings` batches every second or
+100 readings. A new `version` swaps the workers without a restart; a failing endpoint
+backs off up to `reconnect_max_backoff_s`. The runner outlives tunnel reconnects. The
+`ingest_test_read` tool reads a mapping's points once for the settings UI.
 
 ---
 
