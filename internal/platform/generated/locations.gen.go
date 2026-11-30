@@ -78,6 +78,24 @@ func NewLocationsCmd(getClient func() *client.ClientWithResponses) *cobra.Comman
 	}
 
 	{
+		var params client.LocationsGetLineStatusParams
+		cmd := &cobra.Command{
+			Use:   "get-line-status",
+			Short: "Get Line Status",
+			RunE: func(cmd *cobra.Command, args []string) error {
+				ctx := cmd.Context()
+				resp, err := getClient().LocationsGetLineStatusWithResponse(ctx, &params)
+				if err != nil {
+					return err
+				}
+				return output.RenderResponse(cmd, resp)
+			},
+		}
+		bindings.DefineQueryFlags(cmd, &params)
+		root.AddCommand(cmd)
+	}
+
+	{
 		var params client.LocationsGetLocationParams
 		cmd := &cobra.Command{
 			Use:   "get <locationId>",

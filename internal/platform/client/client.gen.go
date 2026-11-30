@@ -277,6 +277,57 @@ func (e HookSecurityMode) Valid() bool {
 	}
 }
 
+// Defines values for LineStatusPublicSeverity.
+const (
+	LineStatusPublicSeverityAdvisory LineStatusPublicSeverity = "advisory"
+	LineStatusPublicSeverityAlarm    LineStatusPublicSeverity = "alarm"
+	LineStatusPublicSeverityInactive LineStatusPublicSeverity = "inactive"
+	LineStatusPublicSeverityNormal   LineStatusPublicSeverity = "normal"
+	LineStatusPublicSeverityWarning  LineStatusPublicSeverity = "warning"
+)
+
+// Valid indicates whether the value is a known member of the LineStatusPublicSeverity enum.
+func (e LineStatusPublicSeverity) Valid() bool {
+	switch e {
+	case LineStatusPublicSeverityAdvisory:
+		return true
+	case LineStatusPublicSeverityAlarm:
+		return true
+	case LineStatusPublicSeverityInactive:
+		return true
+	case LineStatusPublicSeverityNormal:
+		return true
+	case LineStatusPublicSeverityWarning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LineStatusReasonKind.
+const (
+	AlertFiring      LineStatusReasonKind = "alert_firing"
+	DeviceOffline    LineStatusReasonKind = "device_offline"
+	IncidentOpen     LineStatusReasonKind = "incident_open"
+	InspectionFailed LineStatusReasonKind = "inspection_failed"
+)
+
+// Valid indicates whether the value is a known member of the LineStatusReasonKind enum.
+func (e LineStatusReasonKind) Valid() bool {
+	switch e {
+	case AlertFiring:
+		return true
+	case DeviceOffline:
+		return true
+	case IncidentOpen:
+		return true
+	case InspectionFailed:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ModelFormat.
 const (
 	Engine ModelFormat = "engine"
@@ -402,25 +453,25 @@ func (e PtzCapabilitiesSchemaOutcome) Valid() bool {
 
 // Defines values for StatCardResponseSeverity.
 const (
-	Advisory StatCardResponseSeverity = "advisory"
-	Alarm    StatCardResponseSeverity = "alarm"
-	Inactive StatCardResponseSeverity = "inactive"
-	Normal   StatCardResponseSeverity = "normal"
-	Warning  StatCardResponseSeverity = "warning"
+	StatCardResponseSeverityAdvisory StatCardResponseSeverity = "advisory"
+	StatCardResponseSeverityAlarm    StatCardResponseSeverity = "alarm"
+	StatCardResponseSeverityInactive StatCardResponseSeverity = "inactive"
+	StatCardResponseSeverityNormal   StatCardResponseSeverity = "normal"
+	StatCardResponseSeverityWarning  StatCardResponseSeverity = "warning"
 )
 
 // Valid indicates whether the value is a known member of the StatCardResponseSeverity enum.
 func (e StatCardResponseSeverity) Valid() bool {
 	switch e {
-	case Advisory:
+	case StatCardResponseSeverityAdvisory:
 		return true
-	case Alarm:
+	case StatCardResponseSeverityAlarm:
 		return true
-	case Inactive:
+	case StatCardResponseSeverityInactive:
 		return true
-	case Normal:
+	case StatCardResponseSeverityNormal:
 		return true
-	case Warning:
+	case StatCardResponseSeverityWarning:
 		return true
 	default:
 		return false
@@ -2316,6 +2367,31 @@ type JetsonNanoStatus struct {
 	Uptime      *float32 `json:"uptime,omitempty"`
 }
 
+// LineStatusPublic defines model for LineStatusPublic.
+type LineStatusPublic struct {
+	DevicesOnline int                      `json:"devices_online"`
+	DevicesTotal  int                      `json:"devices_total"`
+	LocationId    openapi_types.UUID       `json:"location_id"`
+	Name          string                   `json:"name"`
+	Path          []string                 `json:"path"`
+	Reasons       []LineStatusReason       `json:"reasons"`
+	Severity      LineStatusPublicSeverity `json:"severity"`
+}
+
+// LineStatusPublicSeverity defines model for LineStatusPublic.Severity.
+type LineStatusPublicSeverity string
+
+// LineStatusReason defines model for LineStatusReason.
+type LineStatusReason struct {
+	Count int                  `json:"count"`
+	Href  string               `json:"href"`
+	Kind  LineStatusReasonKind `json:"kind"`
+	Label string               `json:"label"`
+}
+
+// LineStatusReasonKind defines model for LineStatusReason.Kind.
+type LineStatusReasonKind string
+
 // LocationCreate Properties to receive on location creation.
 type LocationCreate struct {
 	Description *string                 `json:"description,omitempty"`
@@ -4009,6 +4085,11 @@ type LocationsCreateLocationParams struct {
 	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
 }
 
+// LocationsGetLineStatusParams defines parameters for LocationsGetLineStatus.
+type LocationsGetLineStatusParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
 // LocationsGetLocationTreeParams defines parameters for LocationsGetLocationTree.
 type LocationsGetLocationTreeParams struct {
 	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
@@ -5275,6 +5356,9 @@ type ClientInterface interface {
 	LocationsCreateLocationWithBody(ctx context.Context, params *LocationsCreateLocationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	LocationsCreateLocation(ctx context.Context, params *LocationsCreateLocationParams, body LocationsCreateLocationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LocationsGetLineStatus request
+	LocationsGetLineStatus(ctx context.Context, params *LocationsGetLineStatusParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// LocationsGetLocationTree request
 	LocationsGetLocationTree(ctx context.Context, params *LocationsGetLocationTreeParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -8312,6 +8396,18 @@ func (c *Client) LocationsCreateLocationWithBody(ctx context.Context, params *Lo
 
 func (c *Client) LocationsCreateLocation(ctx context.Context, params *LocationsCreateLocationParams, body LocationsCreateLocationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewLocationsCreateLocationRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsGetLineStatus(ctx context.Context, params *LocationsGetLineStatusParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsGetLineStatusRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -20954,6 +21050,50 @@ func NewLocationsCreateLocationRequestWithBody(server string, params *LocationsC
 	return req, nil
 }
 
+// NewLocationsGetLineStatusRequest generates requests for LocationsGetLineStatus
+func NewLocationsGetLineStatusRequest(server string, params *LocationsGetLineStatusParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/locations/status")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
 // NewLocationsGetLocationTreeRequest generates requests for LocationsGetLocationTree
 func NewLocationsGetLocationTreeRequest(server string, params *LocationsGetLocationTreeParams) (*http.Request, error) {
 	var err error
@@ -24338,6 +24478,9 @@ type ClientWithResponsesInterface interface {
 	LocationsCreateLocationWithBodyWithResponse(ctx context.Context, params *LocationsCreateLocationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LocationsCreateLocationResponse, error)
 
 	LocationsCreateLocationWithResponse(ctx context.Context, params *LocationsCreateLocationParams, body LocationsCreateLocationJSONRequestBody, reqEditors ...RequestEditorFn) (*LocationsCreateLocationResponse, error)
+
+	// LocationsGetLineStatusWithResponse request
+	LocationsGetLineStatusWithResponse(ctx context.Context, params *LocationsGetLineStatusParams, reqEditors ...RequestEditorFn) (*LocationsGetLineStatusResponse, error)
 
 	// LocationsGetLocationTreeWithResponse request
 	LocationsGetLocationTreeWithResponse(ctx context.Context, params *LocationsGetLocationTreeParams, reqEditors ...RequestEditorFn) (*LocationsGetLocationTreeResponse, error)
@@ -28808,6 +28951,29 @@ func (r LocationsCreateLocationResponse) StatusCode() int {
 	return 0
 }
 
+type LocationsGetLineStatusResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *[]LineStatusPublic
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r LocationsGetLineStatusResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r LocationsGetLineStatusResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type LocationsGetLocationTreeResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -32040,6 +32206,15 @@ func (c *ClientWithResponses) LocationsCreateLocationWithResponse(ctx context.Co
 		return nil, err
 	}
 	return ParseLocationsCreateLocationResponse(rsp)
+}
+
+// LocationsGetLineStatusWithResponse request returning *LocationsGetLineStatusResponse
+func (c *ClientWithResponses) LocationsGetLineStatusWithResponse(ctx context.Context, params *LocationsGetLineStatusParams, reqEditors ...RequestEditorFn) (*LocationsGetLineStatusResponse, error) {
+	rsp, err := c.LocationsGetLineStatus(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsGetLineStatusResponse(rsp)
 }
 
 // LocationsGetLocationTreeWithResponse request returning *LocationsGetLocationTreeResponse
@@ -38680,6 +38855,39 @@ func ParseLocationsCreateLocationResponse(rsp *http.Response) (*LocationsCreateL
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest LocationPublic
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseLocationsGetLineStatusResponse parses an HTTP response from a LocationsGetLineStatusWithResponse call
+func ParseLocationsGetLineStatusResponse(rsp *http.Response) (*LocationsGetLineStatusResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &LocationsGetLineStatusResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []LineStatusPublic
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
