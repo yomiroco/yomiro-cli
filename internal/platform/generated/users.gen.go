@@ -114,6 +114,26 @@ func NewUsersCmd(getClient func() *client.ClientWithResponses) *cobra.Command {
 	}
 
 	{
+		var params client.UsersForgetMyPushDeviceParams
+		cmd := &cobra.Command{
+			Use:   "forget-my-push-device <token>",
+			Short: "Forget My Push Device",
+			Args:  cobra.ExactArgs(1),
+			RunE: func(cmd *cobra.Command, args []string) error {
+				ctx := cmd.Context()
+				_arg0 := args[0]
+				resp, err := getClient().UsersForgetMyPushDeviceWithResponse(ctx, _arg0, &params)
+				if err != nil {
+					return err
+				}
+				return output.RenderResponse(cmd, resp)
+			},
+		}
+		bindings.DefineQueryFlags(cmd, &params)
+		root.AddCommand(cmd)
+	}
+
+	{
 		var params client.UsersGetProfilePictureParams
 		cmd := &cobra.Command{
 			Use:   "get-profile-picture",
@@ -209,16 +229,49 @@ func NewUsersCmd(getClient func() *client.ClientWithResponses) *cobra.Command {
 	}
 
 	{
+		var params client.UsersRegisterMyPushDeviceParams
+		var bodyJSON string
+		var skeleton bool
+		cmd := &cobra.Command{
+			Use:   "register-my-push-device",
+			Short: "Register My Push Device",
+			Long:  "Register My Push Device.\n\nRequest body fields:\n  app_version  string  optional\n  platform     string  required  one of: android, ios\n  token        string  required\n\nRun with --skeleton to print a starter JSON template you can edit\nand replay via --json-body @body.json.\n",
+			RunE: func(cmd *cobra.Command, args []string) error {
+				if skeleton {
+					fmt.Fprintln(cmd.OutOrStdout(), "{\n  \"app_version\": null,\n  \"platform\": \"android\",\n  \"token\": \"\"\n}")
+					return nil
+				}
+				ctx := cmd.Context()
+				var body client.UsersRegisterMyPushDeviceJSONRequestBody
+				if err := bindings.LoadJSONBody(bodyJSON, &body); err != nil {
+					return err
+				}
+				resp, err := getClient().UsersRegisterMyPushDeviceWithResponse(ctx, &params, body)
+				if err != nil {
+					return err
+				}
+				return output.RenderResponse(cmd, resp)
+			},
+		}
+		bindings.DefineQueryFlags(cmd, &params)
+		cmd.Flags().StringVar(&bodyJSON, "json-body", "", "Request body as JSON (literal or @file)")
+		cmd.Flags().BoolVar(&skeleton, "skeleton", false, "Print a JSON skeleton of the request body and exit")
+		cmd.MarkFlagsOneRequired("json-body", "skeleton")
+		cmd.MarkFlagsMutuallyExclusive("json-body", "skeleton")
+		root.AddCommand(cmd)
+	}
+
+	{
 		var params client.UsersUpdateMyNotificationsParams
 		var bodyJSON string
 		var skeleton bool
 		cmd := &cobra.Command{
 			Use:   "update-my-notifications",
 			Short: "Update My Notifications",
-			Long:  "Update My Notifications.\n\nRequest body fields:\n  event_types  array  required\n\nRun with --skeleton to print a starter JSON template you can edit\nand replay via --json-body @body.json.\n",
+			Long:  "Update My Notifications.\n\nRequest body fields:\n  subscriptions  array  required\n\nRun with --skeleton to print a starter JSON template you can edit\nand replay via --json-body @body.json.\n",
 			RunE: func(cmd *cobra.Command, args []string) error {
 				if skeleton {
-					fmt.Fprintln(cmd.OutOrStdout(), "{\n  \"event_types\": []\n}")
+					fmt.Fprintln(cmd.OutOrStdout(), "{\n  \"subscriptions\": []\n}")
 					return nil
 				}
 				ctx := cmd.Context()

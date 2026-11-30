@@ -210,28 +210,43 @@ func (e DetectionSource) Valid() bool {
 
 // Defines values for EventType.
 const (
-	AlertFired           EventType = "alert_fired"
-	CaptureRuleTriggered EventType = "capture_rule_triggered"
-	DataSourceConnected  EventType = "data_source_connected"
-	DeviceConnected      EventType = "device_connected"
-	InspectionCompleted  EventType = "inspection_completed"
-	RingbufferCaptured   EventType = "ringbuffer_captured"
+	EventTypeAgentNeedsPerson     EventType = "agent_needs_person"
+	EventTypeAlertFired           EventType = "alert_fired"
+	EventTypeAlertResolved        EventType = "alert_resolved"
+	EventTypeCaptureRuleTriggered EventType = "capture_rule_triggered"
+	EventTypeDeviceOffline        EventType = "device_offline"
+	EventTypeDeviceOnline         EventType = "device_online"
+	EventTypeHeartbeatReportReady EventType = "heartbeat_report_ready"
+	EventTypeIncidentOpened       EventType = "incident_opened"
+	EventTypeIncidentResolved     EventType = "incident_resolved"
+	EventTypeInspectionCompleted  EventType = "inspection_completed"
+	EventTypeSoundDetected        EventType = "sound_detected"
 )
 
 // Valid indicates whether the value is a known member of the EventType enum.
 func (e EventType) Valid() bool {
 	switch e {
-	case AlertFired:
+	case EventTypeAgentNeedsPerson:
 		return true
-	case CaptureRuleTriggered:
+	case EventTypeAlertFired:
 		return true
-	case DataSourceConnected:
+	case EventTypeAlertResolved:
 		return true
-	case DeviceConnected:
+	case EventTypeCaptureRuleTriggered:
 		return true
-	case InspectionCompleted:
+	case EventTypeDeviceOffline:
 		return true
-	case RingbufferCaptured:
+	case EventTypeDeviceOnline:
+		return true
+	case EventTypeHeartbeatReportReady:
+		return true
+	case EventTypeIncidentOpened:
+		return true
+	case EventTypeIncidentResolved:
+		return true
+	case EventTypeInspectionCompleted:
+		return true
+	case EventTypeSoundDetected:
 		return true
 	default:
 		return false
@@ -306,22 +321,22 @@ func (e LineStatusPublicSeverity) Valid() bool {
 
 // Defines values for LineStatusReasonKind.
 const (
-	AlertFiring      LineStatusReasonKind = "alert_firing"
-	DeviceOffline    LineStatusReasonKind = "device_offline"
-	IncidentOpen     LineStatusReasonKind = "incident_open"
-	InspectionFailed LineStatusReasonKind = "inspection_failed"
+	LineStatusReasonKindAlertFiring      LineStatusReasonKind = "alert_firing"
+	LineStatusReasonKindDeviceOffline    LineStatusReasonKind = "device_offline"
+	LineStatusReasonKindIncidentOpen     LineStatusReasonKind = "incident_open"
+	LineStatusReasonKindInspectionFailed LineStatusReasonKind = "inspection_failed"
 )
 
 // Valid indicates whether the value is a known member of the LineStatusReasonKind enum.
 func (e LineStatusReasonKind) Valid() bool {
 	switch e {
-	case AlertFiring:
+	case LineStatusReasonKindAlertFiring:
 		return true
-	case DeviceOffline:
+	case LineStatusReasonKindDeviceOffline:
 		return true
-	case IncidentOpen:
+	case LineStatusReasonKindIncidentOpen:
 		return true
-	case InspectionFailed:
+	case LineStatusReasonKindInspectionFailed:
 		return true
 	default:
 		return false
@@ -403,6 +418,27 @@ func (e ModelType) Valid() bool {
 	}
 }
 
+// Defines values for NotificationChannel.
+const (
+	Email      NotificationChannel = "email"
+	InApp      NotificationChannel = "in_app"
+	MobilePush NotificationChannel = "mobile_push"
+)
+
+// Valid indicates whether the value is a known member of the NotificationChannel enum.
+func (e NotificationChannel) Valid() bool {
+	switch e {
+	case Email:
+		return true
+	case InApp:
+		return true
+	case MobilePush:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for OutputTarget.
 const (
 	OutputTargetDashboardWidget OutputTarget = "dashboard_widget"
@@ -445,6 +481,24 @@ func (e PtzCapabilitiesSchemaOutcome) Valid() bool {
 	case NoMotors:
 		return true
 	case Unreachable:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PushPlatform.
+const (
+	Android PushPlatform = "android"
+	Ios     PushPlatform = "ios"
+)
+
+// Valid indicates whether the value is a known member of the PushPlatform enum.
+func (e PushPlatform) Valid() bool {
+	switch e {
+	case Android:
+		return true
+	case Ios:
 		return true
 	default:
 		return false
@@ -851,7 +905,9 @@ type AgentHeartbeatTasksPublic struct {
 
 // AgentHookCreate defines model for AgentHookCreate.
 type AgentHookCreate struct {
-	Description    *string                 `json:"description,omitempty"`
+	Description *string `json:"description,omitempty"`
+
+	// EventType Every platform event; the value is its one name in the DB, hooks, notifications and webhooks.
 	EventType      EventType               `json:"event_type"`
 	Filter         *map[string]interface{} `json:"filter,omitempty"`
 	Name           string                  `json:"name"`
@@ -861,9 +917,11 @@ type AgentHookCreate struct {
 
 // AgentHookPublic defines model for AgentHookPublic.
 type AgentHookPublic struct {
-	AgentConfigId   openapi_types.UUID      `json:"agent_config_id"`
-	CreatedAt       string                  `json:"created_at"`
-	Description     *string                 `json:"description,omitempty"`
+	AgentConfigId openapi_types.UUID `json:"agent_config_id"`
+	CreatedAt     string             `json:"created_at"`
+	Description   *string            `json:"description,omitempty"`
+
+	// EventType Every platform event; the value is its one name in the DB, hooks, notifications and webhooks.
 	EventType       EventType               `json:"event_type"`
 	Filter          *map[string]interface{} `json:"filter,omitempty"`
 	Id              openapi_types.UUID      `json:"id"`
@@ -903,6 +961,8 @@ type AgentRole string
 
 // AlertEventPublic Public schema for alert event responses.
 type AlertEventPublic struct {
+	AcknowledgedAt   *string             `json:"acknowledged_at,omitempty"`
+	AcknowledgedById *openapi_types.UUID `json:"acknowledged_by_id,omitempty"`
 	Id               openapi_types.UUID  `json:"id"`
 	LinkedIncidentId *openapi_types.UUID `json:"linked_incident_id,omitempty"`
 
@@ -946,8 +1006,11 @@ type AlertRuleCreate struct {
 	// Name Human-readable rule name
 	Name string `json:"name"`
 
-	// NotificationChannels Notification channels: webhook/mqtt
+	// NotificationChannels MQTT notification channels; webhooks are tenant webhook endpoints
 	NotificationChannels *[]map[string]interface{} `json:"notification_channels,omitempty"`
+
+	// OpenIncident Open (or join) an incident each time the rule fires
+	OpenIncident *bool `json:"open_incident,omitempty"`
 
 	// Severity Alert severity level
 	Severity          *string             `json:"severity,omitempty"`
@@ -982,6 +1045,9 @@ type AlertRulePublic struct {
 	Name                 string                    `json:"name"`
 	NotificationChannels *[]map[string]interface{} `json:"notification_channels"`
 
+	// OpenIncident Open (or join) an incident each time the rule fires
+	OpenIncident *bool `json:"open_incident,omitempty"`
+
 	// Severity Alert severity level
 	Severity          *string             `json:"severity,omitempty"`
 	SourceDashboardId *openapi_types.UUID `json:"source_dashboard_id,omitempty"`
@@ -1002,6 +1068,7 @@ type AlertRuleUpdate struct {
 	EvaluationIntervalSeconds *int                      `json:"evaluation_interval_seconds,omitempty"`
 	Name                      *string                   `json:"name,omitempty"`
 	NotificationChannels      *[]map[string]interface{} `json:"notification_channels,omitempty"`
+	OpenIncident              *bool                     `json:"open_incident,omitempty"`
 	Severity                  *string                   `json:"severity,omitempty"`
 	Threshold                 *float32                  `json:"threshold,omitempty"`
 }
@@ -1588,7 +1655,6 @@ type CameraCapabilitiesSchema struct {
 
 // CameraImagePublic Public schema for camera image responses.
 type CameraImagePublic struct {
-	AgentSessionId      *openapi_types.UUID           `json:"agent_session_id,omitempty"`
 	CameraId            *string                       `json:"camera_id,omitempty"`
 	CreatedAt           string                        `json:"created_at"`
 	CreatedById         *openapi_types.UUID           `json:"created_by_id"`
@@ -2051,7 +2117,7 @@ type DiscoveredDevice struct {
 	Name         string                 `json:"name"`
 }
 
-// EventType defines model for EventType.
+// EventType Every platform event; the value is its one name in the DB, hooks, notifications and webhooks.
 type EventType string
 
 // ExecutionTier defines model for ExecutionTier.
@@ -2169,8 +2235,9 @@ type IncidentUpdate struct {
 	Title       *string             `json:"title,omitempty"`
 }
 
-// IncidentWithDetails Incident with notes and linked devices.
+// IncidentWithDetails Incident with notes, linked devices and the alert firings that opened or joined it.
 type IncidentWithDetails struct {
+	AlertEvents    *[]AlertEventPublic `json:"alert_events,omitempty"`
 	CreatedAt      string              `json:"created_at"`
 	CreatedByEmail *string             `json:"created_by_email,omitempty"`
 	CreatedById    *openapi_types.UUID `json:"created_by_id"`
@@ -2469,17 +2536,37 @@ type ModelUsage struct {
 	ModelId    string `json:"model_id"`
 }
 
+// NotificationChannel defines model for NotificationChannel.
+type NotificationChannel string
+
 // NotificationEventPublic defines model for NotificationEventPublic.
 type NotificationEventPublic struct {
-	Description string    `json:"description"`
-	EventType   EventType `json:"event_type"`
-	Subscribed  bool      `json:"subscribed"`
-	Title       string    `json:"title"`
+	Channels    []NotificationChannel `json:"channels"`
+	Description string                `json:"description"`
+
+	// EventType Every platform event; the value is its one name in the DB, hooks, notifications and webhooks.
+	EventType EventType `json:"event_type"`
+	Title     string    `json:"title"`
+}
+
+// NotificationPreferencesPublic defines model for NotificationPreferencesPublic.
+type NotificationPreferencesPublic struct {
+	AvailableChannels   []NotificationChannel     `json:"available_channels"`
+	Events              []NotificationEventPublic `json:"events"`
+	UnavailableChannels []UnavailableChannel      `json:"unavailable_channels"`
+}
+
+// NotificationSubscription defines model for NotificationSubscription.
+type NotificationSubscription struct {
+	Channels []NotificationChannel `json:"channels"`
+
+	// EventType Every platform event; the value is its one name in the DB, hooks, notifications and webhooks.
+	EventType EventType `json:"event_type"`
 }
 
 // NotificationSubscriptionsUpdate defines model for NotificationSubscriptionsUpdate.
 type NotificationSubscriptionsUpdate struct {
-	EventTypes []EventType `json:"event_types"`
+	Subscriptions []NotificationSubscription `json:"subscriptions"`
 }
 
 // OtelEndpointCreate Properties to receive on endpoint creation.
@@ -2590,6 +2677,16 @@ type PtzMoveRequest struct {
 	Pan  *float32 `json:"pan,omitempty"`
 	Tilt *float32 `json:"tilt,omitempty"`
 }
+
+// PushDeviceRegister defines model for PushDeviceRegister.
+type PushDeviceRegister struct {
+	AppVersion *string      `json:"app_version,omitempty"`
+	Platform   PushPlatform `json:"platform"`
+	Token      string       `json:"token"`
+}
+
+// PushPlatform defines model for PushPlatform.
+type PushPlatform string
 
 // QueryColumn Column descriptor for a dynamic SQL result (name + category type).
 type QueryColumn struct {
@@ -2905,8 +3002,11 @@ type TenantPublic struct {
 	Name string `json:"name"`
 
 	// Settings Org-wide settings
-	Settings  *map[string]interface{} `json:"settings,omitempty"`
-	UpdatedAt string                  `json:"updated_at"`
+	Settings *map[string]interface{} `json:"settings,omitempty"`
+
+	// Timezone IANA time zone scheduled agent tasks run in, e.g. Europe/Copenhagen
+	Timezone  *string `json:"timezone,omitempty"`
+	UpdatedAt string  `json:"updated_at"`
 }
 
 // TenantPublicWithMQTT Extended tenant response with MQTT credentials for device configuration.
@@ -2939,8 +3039,11 @@ type TenantPublicWithMQTT struct {
 	Name string `json:"name"`
 
 	// Settings Org-wide settings
-	Settings  *map[string]interface{} `json:"settings,omitempty"`
-	UpdatedAt string                  `json:"updated_at"`
+	Settings *map[string]interface{} `json:"settings,omitempty"`
+
+	// Timezone IANA time zone scheduled agent tasks run in, e.g. Europe/Copenhagen
+	Timezone  *string `json:"timezone,omitempty"`
+	UpdatedAt string  `json:"updated_at"`
 }
 
 // TenantUpdate Update schema for tenant - all fields optional.
@@ -2955,6 +3058,13 @@ type TenantUpdate struct {
 	MqttUsername   *string                 `json:"mqtt_username,omitempty"`
 	Name           *string                 `json:"name,omitempty"`
 	Settings       *map[string]interface{} `json:"settings,omitempty"`
+	Timezone       *string                 `json:"timezone,omitempty"`
+}
+
+// UnavailableChannel defines model for UnavailableChannel.
+type UnavailableChannel struct {
+	Channel NotificationChannel `json:"channel"`
+	Reason  string              `json:"reason"`
 }
 
 // UserCreate Properties to receive via API on creation.
@@ -4327,6 +4437,16 @@ type UsersUploadProfilePictureParams struct {
 	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
 }
 
+// UsersRegisterMyPushDeviceParams defines parameters for UsersRegisterMyPushDevice.
+type UsersRegisterMyPushDeviceParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
+// UsersForgetMyPushDeviceParams defines parameters for UsersForgetMyPushDevice.
+type UsersForgetMyPushDeviceParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
 // UsersDeleteUserParams defines parameters for UsersDeleteUser.
 type UsersDeleteUserParams struct {
 	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
@@ -4551,6 +4671,9 @@ type UsersUpdateMyNotificationsJSONRequestBody = NotificationSubscriptionsUpdate
 
 // UsersUploadProfilePictureMultipartRequestBody defines body for UsersUploadProfilePicture for multipart/form-data ContentType.
 type UsersUploadProfilePictureMultipartRequestBody = BodyUsersUploadProfilePicture
+
+// UsersRegisterMyPushDeviceJSONRequestBody defines body for UsersRegisterMyPushDevice for application/json ContentType.
+type UsersRegisterMyPushDeviceJSONRequestBody = PushDeviceRegister
 
 // UsersUpdateUserJSONRequestBody defines body for UsersUpdateUser for application/json ContentType.
 type UsersUpdateUserJSONRequestBody = UserUpdate
@@ -5513,6 +5636,14 @@ type ClientInterface interface {
 
 	// UsersUploadProfilePictureWithBody request with any body
 	UsersUploadProfilePictureWithBody(ctx context.Context, params *UsersUploadProfilePictureParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UsersRegisterMyPushDeviceWithBody request with any body
+	UsersRegisterMyPushDeviceWithBody(ctx context.Context, params *UsersRegisterMyPushDeviceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	UsersRegisterMyPushDevice(ctx context.Context, params *UsersRegisterMyPushDeviceParams, body UsersRegisterMyPushDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UsersForgetMyPushDevice request
+	UsersForgetMyPushDevice(ctx context.Context, token string, params *UsersForgetMyPushDeviceParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UsersDeleteUser request
 	UsersDeleteUser(ctx context.Context, userId openapi_types.UUID, params *UsersDeleteUserParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -9056,6 +9187,42 @@ func (c *Client) UsersGetProfilePicture(ctx context.Context, params *UsersGetPro
 
 func (c *Client) UsersUploadProfilePictureWithBody(ctx context.Context, params *UsersUploadProfilePictureParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUsersUploadProfilePictureRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UsersRegisterMyPushDeviceWithBody(ctx context.Context, params *UsersRegisterMyPushDeviceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUsersRegisterMyPushDeviceRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UsersRegisterMyPushDevice(ctx context.Context, params *UsersRegisterMyPushDeviceParams, body UsersRegisterMyPushDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUsersRegisterMyPushDeviceRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UsersForgetMyPushDevice(ctx context.Context, token string, params *UsersForgetMyPushDeviceParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUsersForgetMyPushDeviceRequest(c.Server, token, params)
 	if err != nil {
 		return nil, err
 	}
@@ -23603,6 +23770,114 @@ func NewUsersUploadProfilePictureRequestWithBody(server string, params *UsersUpl
 	return req, nil
 }
 
+// NewUsersRegisterMyPushDeviceRequest calls the generic UsersRegisterMyPushDevice builder with application/json body
+func NewUsersRegisterMyPushDeviceRequest(server string, params *UsersRegisterMyPushDeviceParams, body UsersRegisterMyPushDeviceJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUsersRegisterMyPushDeviceRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewUsersRegisterMyPushDeviceRequestWithBody generates requests for UsersRegisterMyPushDevice with any type of body
+func NewUsersRegisterMyPushDeviceRequestWithBody(server string, params *UsersRegisterMyPushDeviceParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/users/me/push-devices")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PUT", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
+// NewUsersForgetMyPushDeviceRequest generates requests for UsersForgetMyPushDevice
+func NewUsersForgetMyPushDeviceRequest(server string, token string, params *UsersForgetMyPushDeviceParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "token", token, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/users/me/push-devices/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
 // NewUsersDeleteUserRequest generates requests for UsersDeleteUser
 func NewUsersDeleteUserRequest(server string, userId openapi_types.UUID, params *UsersDeleteUserParams) (*http.Request, error) {
 	var err error
@@ -24635,6 +24910,14 @@ type ClientWithResponsesInterface interface {
 
 	// UsersUploadProfilePictureWithBodyWithResponse request with any body
 	UsersUploadProfilePictureWithBodyWithResponse(ctx context.Context, params *UsersUploadProfilePictureParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UsersUploadProfilePictureResponse, error)
+
+	// UsersRegisterMyPushDeviceWithBodyWithResponse request with any body
+	UsersRegisterMyPushDeviceWithBodyWithResponse(ctx context.Context, params *UsersRegisterMyPushDeviceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UsersRegisterMyPushDeviceResponse, error)
+
+	UsersRegisterMyPushDeviceWithResponse(ctx context.Context, params *UsersRegisterMyPushDeviceParams, body UsersRegisterMyPushDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*UsersRegisterMyPushDeviceResponse, error)
+
+	// UsersForgetMyPushDeviceWithResponse request
+	UsersForgetMyPushDeviceWithResponse(ctx context.Context, token string, params *UsersForgetMyPushDeviceParams, reqEditors ...RequestEditorFn) (*UsersForgetMyPushDeviceResponse, error)
 
 	// UsersDeleteUserWithResponse request
 	UsersDeleteUserWithResponse(ctx context.Context, userId openapi_types.UUID, params *UsersDeleteUserParams, reqEditors ...RequestEditorFn) (*UsersDeleteUserResponse, error)
@@ -29920,7 +30203,7 @@ func (r UsersUpdateUserMeResponse) StatusCode() int {
 type UsersReadMyNotificationsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
-	JSON200      *[]NotificationEventPublic
+	JSON200      *NotificationPreferencesPublic
 	JSON422      *HTTPValidationError
 }
 
@@ -29943,7 +30226,7 @@ func (r UsersReadMyNotificationsResponse) StatusCode() int {
 type UsersUpdateMyNotificationsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
-	JSON200      *[]NotificationEventPublic
+	JSON200      *NotificationPreferencesPublic
 	JSON422      *HTTPValidationError
 }
 
@@ -30026,6 +30309,52 @@ func (r UsersUploadProfilePictureResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r UsersUploadProfilePictureResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type UsersRegisterMyPushDeviceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *Message
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r UsersRegisterMyPushDeviceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UsersRegisterMyPushDeviceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type UsersForgetMyPushDeviceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *Message
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r UsersForgetMyPushDeviceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UsersForgetMyPushDeviceResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -32693,6 +33022,32 @@ func (c *ClientWithResponses) UsersUploadProfilePictureWithBodyWithResponse(ctx 
 		return nil, err
 	}
 	return ParseUsersUploadProfilePictureResponse(rsp)
+}
+
+// UsersRegisterMyPushDeviceWithBodyWithResponse request with arbitrary body returning *UsersRegisterMyPushDeviceResponse
+func (c *ClientWithResponses) UsersRegisterMyPushDeviceWithBodyWithResponse(ctx context.Context, params *UsersRegisterMyPushDeviceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UsersRegisterMyPushDeviceResponse, error) {
+	rsp, err := c.UsersRegisterMyPushDeviceWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUsersRegisterMyPushDeviceResponse(rsp)
+}
+
+func (c *ClientWithResponses) UsersRegisterMyPushDeviceWithResponse(ctx context.Context, params *UsersRegisterMyPushDeviceParams, body UsersRegisterMyPushDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*UsersRegisterMyPushDeviceResponse, error) {
+	rsp, err := c.UsersRegisterMyPushDevice(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUsersRegisterMyPushDeviceResponse(rsp)
+}
+
+// UsersForgetMyPushDeviceWithResponse request returning *UsersForgetMyPushDeviceResponse
+func (c *ClientWithResponses) UsersForgetMyPushDeviceWithResponse(ctx context.Context, token string, params *UsersForgetMyPushDeviceParams, reqEditors ...RequestEditorFn) (*UsersForgetMyPushDeviceResponse, error) {
+	rsp, err := c.UsersForgetMyPushDevice(ctx, token, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUsersForgetMyPushDeviceResponse(rsp)
 }
 
 // UsersDeleteUserWithResponse request returning *UsersDeleteUserResponse
@@ -40273,7 +40628,7 @@ func ParseUsersReadMyNotificationsResponse(rsp *http.Response) (*UsersReadMyNoti
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []NotificationEventPublic
+		var dest NotificationPreferencesPublic
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -40306,7 +40661,7 @@ func ParseUsersUpdateMyNotificationsResponse(rsp *http.Response) (*UsersUpdateMy
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []NotificationEventPublic
+		var dest NotificationPreferencesPublic
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -40399,6 +40754,72 @@ func ParseUsersUploadProfilePictureResponse(rsp *http.Response) (*UsersUploadPro
 	}
 
 	response := &UsersUploadProfilePictureResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Message
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUsersRegisterMyPushDeviceResponse parses an HTTP response from a UsersRegisterMyPushDeviceWithResponse call
+func ParseUsersRegisterMyPushDeviceResponse(rsp *http.Response) (*UsersRegisterMyPushDeviceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UsersRegisterMyPushDeviceResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Message
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUsersForgetMyPushDeviceResponse parses an HTTP response from a UsersForgetMyPushDeviceWithResponse call
+func ParseUsersForgetMyPushDeviceResponse(rsp *http.Response) (*UsersForgetMyPushDeviceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UsersForgetMyPushDeviceResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}

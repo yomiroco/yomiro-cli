@@ -99,7 +99,7 @@ func NewAgentsCmd(getClient func() *client.ClientWithResponses) *cobra.Command {
 		cmd := &cobra.Command{
 			Use:   "create-hook <configId>",
 			Short: "Create Hook",
-			Long:  "Create Hook.\n\nRequest body fields:\n  description      string  optional\n  event_type       string  required  one of: inspection_completed, ringbuffer_captured, alert_fired, device_connecte…\n  filter           object  optional\n  name             string  required\n  prompt_template  string  required\n  security_mode    string  optional  one of: auto, notify, approval_required\n\nRun with --skeleton to print a starter JSON template you can edit\nand replay via --json-body @body.json.\n",
+			Long:  "Create Hook.\n\nRequest body fields:\n  description      string  optional\n  event_type       string  required  one of: inspection_completed, capture_rule_triggered, alert_fired, alert_resolv…\n  filter           object  optional\n  name             string  required\n  prompt_template  string  required\n  security_mode    string  optional  one of: auto, notify, approval_required\n\nRun with --skeleton to print a starter JSON template you can edit\nand replay via --json-body @body.json.\n",
 			Args:  cobra.ExactArgs(1),
 			RunE: func(cmd *cobra.Command, args []string) error {
 				if skeleton {

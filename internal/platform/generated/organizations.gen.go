@@ -99,10 +99,10 @@ func NewOrganizationsCmd(getClient func() *client.ClientWithResponses) *cobra.Co
 		cmd := &cobra.Command{
 			Use:   "update-me",
 			Short: "Update Organization Me",
-			Long:  "Update Organization Me.\n\nRequest body fields:\n  billing_email    string   optional\n  billing_plan     string   optional\n  customer_domain  string   optional\n  internal_id      string   optional\n  is_active        boolean  optional\n  logo_path        string   optional\n  mqtt_password    string   optional\n  mqtt_username    string   optional\n  name             string   optional\n  settings         object   optional\n\nRun with --skeleton to print a starter JSON template you can edit\nand replay via --json-body @body.json.\n",
+			Long:  "Update Organization Me.\n\nRequest body fields:\n  billing_email    string   optional\n  billing_plan     string   optional\n  customer_domain  string   optional\n  internal_id      string   optional\n  is_active        boolean  optional\n  logo_path        string   optional\n  mqtt_password    string   optional\n  mqtt_username    string   optional\n  name             string   optional\n  settings         object   optional\n  timezone         string   optional\n\nRun with --skeleton to print a starter JSON template you can edit\nand replay via --json-body @body.json.\n",
 			RunE: func(cmd *cobra.Command, args []string) error {
 				if skeleton {
-					fmt.Fprintln(cmd.OutOrStdout(), "{\n  \"billing_email\": null,\n  \"billing_plan\": null,\n  \"customer_domain\": null,\n  \"internal_id\": null,\n  \"is_active\": null,\n  \"logo_path\": null,\n  \"mqtt_password\": null,\n  \"mqtt_username\": null,\n  \"name\": null,\n  \"settings\": null\n}")
+					fmt.Fprintln(cmd.OutOrStdout(), "{\n  \"billing_email\": null,\n  \"billing_plan\": null,\n  \"customer_domain\": null,\n  \"internal_id\": null,\n  \"is_active\": null,\n  \"logo_path\": null,\n  \"mqtt_password\": null,\n  \"mqtt_username\": null,\n  \"name\": null,\n  \"settings\": null,\n  \"timezone\": null\n}")
 					return nil
 				}
 				ctx := cmd.Context()
