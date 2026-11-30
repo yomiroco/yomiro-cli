@@ -248,6 +248,27 @@ func (e ComparisonOp) Valid() bool {
 	}
 }
 
+// Defines values for DashboardAnnotationType.
+const (
+	Alert     DashboardAnnotationType = "alert"
+	ChartNote DashboardAnnotationType = "chart_note"
+	Incident  DashboardAnnotationType = "incident"
+)
+
+// Valid indicates whether the value is a known member of the DashboardAnnotationType enum.
+func (e DashboardAnnotationType) Valid() bool {
+	switch e {
+	case Alert:
+		return true
+	case ChartNote:
+		return true
+	case Incident:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DetectionSource.
 const (
 	AnnotationProject DetectionSource = "annotation_project"
@@ -499,25 +520,25 @@ func (e MetricConditionAggregation) Valid() bool {
 
 // Defines values for MetricSourceOptionFilters.
 const (
-	Camera      MetricSourceOptionFilters = "camera"
-	Device      MetricSourceOptionFilters = "device"
-	DeviceGroup MetricSourceOptionFilters = "device_group"
-	Label       MetricSourceOptionFilters = "label"
-	Location    MetricSourceOptionFilters = "location"
+	MetricSourceOptionFiltersCamera      MetricSourceOptionFilters = "camera"
+	MetricSourceOptionFiltersDevice      MetricSourceOptionFilters = "device"
+	MetricSourceOptionFiltersDeviceGroup MetricSourceOptionFilters = "device_group"
+	MetricSourceOptionFiltersLabel       MetricSourceOptionFilters = "label"
+	MetricSourceOptionFiltersLocation    MetricSourceOptionFilters = "location"
 )
 
 // Valid indicates whether the value is a known member of the MetricSourceOptionFilters enum.
 func (e MetricSourceOptionFilters) Valid() bool {
 	switch e {
-	case Camera:
+	case MetricSourceOptionFiltersCamera:
 		return true
-	case Device:
+	case MetricSourceOptionFiltersDevice:
 		return true
-	case DeviceGroup:
+	case MetricSourceOptionFiltersDeviceGroup:
 		return true
-	case Label:
+	case MetricSourceOptionFiltersLabel:
 		return true
-	case Location:
+	case MetricSourceOptionFiltersLocation:
 		return true
 	default:
 		return false
@@ -701,6 +722,27 @@ func (e PushPlatform) Valid() bool {
 	case Android:
 		return true
 	case Ios:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SilenceMatcher.
+const (
+	SilenceMatcherDeviceGroup SilenceMatcher = "device_group"
+	SilenceMatcherLocation    SilenceMatcher = "location"
+	SilenceMatcherRule        SilenceMatcher = "rule"
+)
+
+// Valid indicates whether the value is a known member of the SilenceMatcher enum.
+func (e SilenceMatcher) Valid() bool {
+	switch e {
+	case SilenceMatcherDeviceGroup:
+		return true
+	case SilenceMatcherLocation:
+		return true
+	case SilenceMatcherRule:
 		return true
 	default:
 		return false
@@ -1169,9 +1211,10 @@ type AlertEventPublic struct {
 	LinkedIncidentId *openapi_types.UUID `json:"linked_incident_id,omitempty"`
 
 	// Notified Whether notification was sent
-	Notified   *bool              `json:"notified,omitempty"`
-	ResolvedAt *string            `json:"resolved_at"`
-	RuleId     openapi_types.UUID `json:"rule_id"`
+	Notified     *bool               `json:"notified,omitempty"`
+	ResolvedAt   *string             `json:"resolved_at"`
+	RuleId       openapi_types.UUID  `json:"rule_id"`
+	SilencedById *openapi_types.UUID `json:"silenced_by_id,omitempty"`
 
 	// Status Alert status
 	Status      *string            `json:"status,omitempty"`
@@ -1348,6 +1391,57 @@ type AlertRuleUpdate_Condition struct {
 type AlertRulesPublic struct {
 	Count int               `json:"count"`
 	Data  []AlertRulePublic `json:"data"`
+}
+
+// AlertSilenceCreate defines model for AlertSilenceCreate.
+type AlertSilenceCreate struct {
+	DurationSeconds *int `json:"duration_seconds,omitempty"`
+
+	// EndsAt Open-ended when empty; a recurring window stops here
+	EndsAt  *time.Time     `json:"ends_at,omitempty"`
+	Matcher SilenceMatcher `json:"matcher"`
+
+	// MatcherId The rule, location (and everything below it) or device group
+	MatcherId openapi_types.UUID `json:"matcher_id"`
+	Reason    *string            `json:"reason,omitempty"`
+
+	// RecurrenceCron Each fire time, in the tenant's timezone, opens a window
+	RecurrenceCron *string `json:"recurrence_cron,omitempty"`
+
+	// StartsAt Now when empty
+	StartsAt *time.Time `json:"starts_at,omitempty"`
+}
+
+// AlertSilencePublic defines model for AlertSilencePublic.
+type AlertSilencePublic struct {
+	// Active Silencing matching alerts right now
+	Active          bool                `json:"active"`
+	CreatedAt       string              `json:"created_at"`
+	CreatedById     *openapi_types.UUID `json:"created_by_id"`
+	DurationSeconds *int                `json:"duration_seconds,omitempty"`
+	EndsAt          *string             `json:"ends_at"`
+	Id              openapi_types.UUID  `json:"id"`
+	Matcher         SilenceMatcher      `json:"matcher"`
+
+	// MatcherId The rule, location (and everything below it) or device group
+	MatcherId openapi_types.UUID `json:"matcher_id"`
+	Reason    *string            `json:"reason,omitempty"`
+
+	// RecurrenceCron Each fire time, in the tenant's timezone, opens a window
+	RecurrenceCron *string `json:"recurrence_cron,omitempty"`
+	StartsAt       string  `json:"starts_at"`
+}
+
+// AlertSilenceUpdate defines model for AlertSilenceUpdate.
+type AlertSilenceUpdate struct {
+	EndsAt *time.Time `json:"ends_at,omitempty"`
+	Reason *string    `json:"reason,omitempty"`
+}
+
+// AlertSilencesPublic defines model for AlertSilencesPublic.
+type AlertSilencesPublic struct {
+	Count int                  `json:"count"`
+	Data  []AlertSilencePublic `json:"data"`
 }
 
 // AlertState Where the rule stands. Only pending and alerting are abnormal.
@@ -1664,6 +1758,15 @@ type AnnotationPushPublic struct {
 type AnnotationPushesPublic struct {
 	Count int                    `json:"count"`
 	Data  []AnnotationPushPublic `json:"data"`
+}
+
+// AnnotationRule A rule's threshold, drawn as a line on its widget.
+type AnnotationRule struct {
+	ComparisonOp string             `json:"comparison_op"`
+	Id           openapi_types.UUID `json:"id"`
+	Severity     string             `json:"severity"`
+	Threshold    float32            `json:"threshold"`
+	WidgetId     *string            `json:"widget_id"`
 }
 
 // AnnotationShapeBase Base annotation shape properties.
@@ -2038,6 +2141,96 @@ type ConditionOptions struct {
 	DetectionLabels []Option             `json:"detection_labels"`
 	Measures        []Option             `json:"measures"`
 	Sources         []MetricSourceOption `json:"sources"`
+}
+
+// DashboardAlertRule defines model for DashboardAlertRule.
+type DashboardAlertRule struct {
+	// AutoInvestigate When the rule opens an incident, an agent investigates it and attaches a report
+	AutoInvestigate *bool `json:"auto_investigate,omitempty"`
+
+	// ComparisonOp Comparison operator (gt/gte/lt/lte/eq/neq)
+	ComparisonOp *string                      `json:"comparison_op,omitempty"`
+	Condition    DashboardAlertRule_Condition `json:"condition"`
+	CreatedAt    string                       `json:"created_at"`
+	CreatedById  *openapi_types.UUID          `json:"created_by_id"`
+
+	// Description What this rule monitors
+	Description *string `json:"description,omitempty"`
+
+	// Enabled Whether this rule is active
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// EvaluationIntervalSeconds How often to check (seconds)
+	EvaluationIntervalSeconds *int               `json:"evaluation_interval_seconds,omitempty"`
+	Id                        openapi_types.UUID `json:"id"`
+	IsFiring                  bool               `json:"is_firing"`
+	LastError                 *string            `json:"last_error"`
+	LastEvaluatedAt           *string            `json:"last_evaluated_at"`
+	LastValue                 *float32           `json:"last_value"`
+
+	// Name Human-readable rule name
+	Name string `json:"name"`
+
+	// NoDataState What a measurement with no data means: all clear, a breach, or no change.
+	NoDataState          *NoDataState              `json:"no_data_state,omitempty"`
+	NotificationChannels *[]map[string]interface{} `json:"notification_channels"`
+
+	// Notify People a rule or report names explicitly; they get in-app and email.
+	Notify NotifyTargets `json:"notify"`
+
+	// OpenIncident Open (or join) an incident each time the rule fires
+	OpenIncident *bool `json:"open_incident,omitempty"`
+
+	// PendingSeconds Fire only after breaching this long; 0 fires at once
+	PendingSeconds *int `json:"pending_seconds,omitempty"`
+
+	// Severity Alert severity level
+	Severity          *string             `json:"severity,omitempty"`
+	SourceDashboardId *openapi_types.UUID `json:"source_dashboard_id,omitempty"`
+	SourceWidgetId    *string             `json:"source_widget_id,omitempty"`
+
+	// State Where the rule stands. Only pending and alerting are abnormal.
+	State      AlertState         `json:"state"`
+	StateSince *string            `json:"state_since"`
+	TenantId   openapi_types.UUID `json:"tenant_id"`
+
+	// Threshold Comparison value
+	Threshold float32 `json:"threshold"`
+	UpdatedAt string  `json:"updated_at"`
+}
+
+// DashboardAlertRule_Condition defines model for DashboardAlertRule.Condition.
+type DashboardAlertRule_Condition struct {
+	union json.RawMessage
+}
+
+// DashboardAlertSummary defines model for DashboardAlertSummary.
+type DashboardAlertSummary struct {
+	ByWidget    map[string]WidgetAlertState `json:"by_widget"`
+	FiringCount int                         `json:"firing_count"`
+	Rules       []DashboardAlertRule        `json:"rules"`
+}
+
+// DashboardAnnotation defines model for DashboardAnnotation.
+type DashboardAnnotation struct {
+	EndedAt   *string                 `json:"ended_at"`
+	Id        openapi_types.UUID      `json:"id"`
+	Severity  *string                 `json:"severity"`
+	SourceId  openapi_types.UUID      `json:"source_id"`
+	StartedAt string                  `json:"started_at"`
+	Status    *string                 `json:"status"`
+	Title     string                  `json:"title"`
+	Type      DashboardAnnotationType `json:"type"`
+	WidgetId  *string                 `json:"widget_id"`
+}
+
+// DashboardAnnotationType defines model for DashboardAnnotation.Type.
+type DashboardAnnotationType string
+
+// DashboardAnnotations defines model for DashboardAnnotations.
+type DashboardAnnotations struct {
+	Annotations []DashboardAnnotation `json:"annotations"`
+	Rules       []AnnotationRule      `json:"rules"`
 }
 
 // DashboardCreate Properties to receive on dashboard creation.
@@ -3167,6 +3360,9 @@ type ScopeFilter struct {
 	LocationIds *[]openapi_types.UUID `json:"location_ids,omitempty"`
 }
 
+// SilenceMatcher defines model for SilenceMatcher.
+type SilenceMatcher string
+
 // SqlCondition Advanced: a SELECT returning one numeric “value“. Admins only.
 type SqlCondition struct {
 	Kind  string `json:"kind"`
@@ -3547,6 +3743,39 @@ type ValidationError_Loc_Item struct {
 	union json.RawMessage
 }
 
+// WidgetAlertEvent defines model for WidgetAlertEvent.
+type WidgetAlertEvent struct {
+	Id          openapi_types.UUID `json:"id"`
+	ResolvedAt  *string            `json:"resolved_at"`
+	RuleId      openapi_types.UUID `json:"rule_id"`
+	Status      string             `json:"status"`
+	TriggeredAt string             `json:"triggered_at"`
+	Value       *float32           `json:"value"`
+}
+
+// WidgetAlertEvents defines model for WidgetAlertEvents.
+type WidgetAlertEvents struct {
+	Events []WidgetAlertEvent `json:"events"`
+	Rules  []WidgetAlertRule  `json:"rules"`
+}
+
+// WidgetAlertRule defines model for WidgetAlertRule.
+type WidgetAlertRule struct {
+	ComparisonOp string             `json:"comparison_op"`
+	Id           openapi_types.UUID `json:"id"`
+	Name         string             `json:"name"`
+	Severity     string             `json:"severity"`
+	Threshold    float32            `json:"threshold"`
+}
+
+// WidgetAlertState Enough for the widget's dot: nothing when all is well, an outline when pending, a colour when firing.
+type WidgetAlertState struct {
+	FiringCount  int     `json:"firing_count"`
+	PendingCount int     `json:"pending_count"`
+	RuleCount    int     `json:"rule_count"`
+	Severity     *string `json:"severity"`
+}
+
 // AgentsListAgentConfigsParams defines parameters for AgentsListAgentConfigs.
 type AgentsListAgentConfigsParams struct {
 	Skip  *int `form:"skip,omitempty" json:"skip,omitempty"`
@@ -3775,6 +4004,26 @@ type AlertsDisableAlertRuleParams struct {
 
 // AlertsEnableAlertRuleParams defines parameters for AlertsEnableAlertRule.
 type AlertsEnableAlertRuleParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
+// AlertsListAlertSilencesParams defines parameters for AlertsListAlertSilences.
+type AlertsListAlertSilencesParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
+// AlertsCreateAlertSilenceParams defines parameters for AlertsCreateAlertSilence.
+type AlertsCreateAlertSilenceParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
+// AlertsDeleteAlertSilenceParams defines parameters for AlertsDeleteAlertSilence.
+type AlertsDeleteAlertSilenceParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
+// AlertsUpdateAlertSilenceParams defines parameters for AlertsUpdateAlertSilence.
+type AlertsUpdateAlertSilenceParams struct {
 	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
 }
 
@@ -4919,6 +5168,12 @@ type AlertsPreviewAlertRuleJSONRequestBody = AlertRulePreviewRequest
 // AlertsUpdateAlertRuleJSONRequestBody defines body for AlertsUpdateAlertRule for application/json ContentType.
 type AlertsUpdateAlertRuleJSONRequestBody = AlertRuleUpdate
 
+// AlertsCreateAlertSilenceJSONRequestBody defines body for AlertsCreateAlertSilence for application/json ContentType.
+type AlertsCreateAlertSilenceJSONRequestBody = AlertSilenceCreate
+
+// AlertsUpdateAlertSilenceJSONRequestBody defines body for AlertsUpdateAlertSilence for application/json ContentType.
+type AlertsUpdateAlertSilenceJSONRequestBody = AlertSilenceUpdate
+
 // AnnotationSystemCreateLabelJSONRequestBody defines body for AnnotationSystemCreateLabel for application/json ContentType.
 type AnnotationSystemCreateLabelJSONRequestBody = AnnotationLabelCreate
 
@@ -5578,6 +5833,125 @@ func (t *AlertRuleUpdate_Condition) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsMetricCondition returns the union data inside the DashboardAlertRule_Condition as a MetricCondition
+func (t DashboardAlertRule_Condition) AsMetricCondition() (MetricCondition, error) {
+	var body MetricCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromMetricCondition overwrites any union data inside the DashboardAlertRule_Condition as the provided MetricCondition
+func (t *DashboardAlertRule_Condition) FromMetricCondition(v MetricCondition) error {
+	v.Kind = "metric"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeMetricCondition performs a merge with any union data inside the DashboardAlertRule_Condition, using the provided MetricCondition
+func (t *DashboardAlertRule_Condition) MergeMetricCondition(v MetricCondition) error {
+	v.Kind = "metric"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsDetectionsCondition returns the union data inside the DashboardAlertRule_Condition as a DetectionsCondition
+func (t DashboardAlertRule_Condition) AsDetectionsCondition() (DetectionsCondition, error) {
+	var body DetectionsCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDetectionsCondition overwrites any union data inside the DashboardAlertRule_Condition as the provided DetectionsCondition
+func (t *DashboardAlertRule_Condition) FromDetectionsCondition(v DetectionsCondition) error {
+	v.Kind = "detections"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDetectionsCondition performs a merge with any union data inside the DashboardAlertRule_Condition, using the provided DetectionsCondition
+func (t *DashboardAlertRule_Condition) MergeDetectionsCondition(v DetectionsCondition) error {
+	v.Kind = "detections"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSqlCondition returns the union data inside the DashboardAlertRule_Condition as a SqlCondition
+func (t DashboardAlertRule_Condition) AsSqlCondition() (SqlCondition, error) {
+	var body SqlCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSqlCondition overwrites any union data inside the DashboardAlertRule_Condition as the provided SqlCondition
+func (t *DashboardAlertRule_Condition) FromSqlCondition(v SqlCondition) error {
+	v.Kind = "sql"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSqlCondition performs a merge with any union data inside the DashboardAlertRule_Condition, using the provided SqlCondition
+func (t *DashboardAlertRule_Condition) MergeSqlCondition(v SqlCondition) error {
+	v.Kind = "sql"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t DashboardAlertRule_Condition) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"kind"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t DashboardAlertRule_Condition) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "detections":
+		return t.AsDetectionsCondition()
+	case "metric":
+		return t.AsMetricCondition()
+	case "sql":
+		return t.AsSqlCondition()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t DashboardAlertRule_Condition) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *DashboardAlertRule_Condition) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsValidationErrorLoc0 returns the union data inside the ValidationError_Loc_Item as a ValidationErrorLoc0
 func (t ValidationError_Loc_Item) AsValidationErrorLoc0() (ValidationErrorLoc0, error) {
 	var body ValidationErrorLoc0
@@ -5862,6 +6236,22 @@ type ClientInterface interface {
 
 	// AlertsEnableAlertRule request
 	AlertsEnableAlertRule(ctx context.Context, ruleId openapi_types.UUID, params *AlertsEnableAlertRuleParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AlertsListAlertSilences request
+	AlertsListAlertSilences(ctx context.Context, params *AlertsListAlertSilencesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AlertsCreateAlertSilenceWithBody request with any body
+	AlertsCreateAlertSilenceWithBody(ctx context.Context, params *AlertsCreateAlertSilenceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AlertsCreateAlertSilence(ctx context.Context, params *AlertsCreateAlertSilenceParams, body AlertsCreateAlertSilenceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AlertsDeleteAlertSilence request
+	AlertsDeleteAlertSilence(ctx context.Context, silenceId openapi_types.UUID, params *AlertsDeleteAlertSilenceParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AlertsUpdateAlertSilenceWithBody request with any body
+	AlertsUpdateAlertSilenceWithBody(ctx context.Context, silenceId openapi_types.UUID, params *AlertsUpdateAlertSilenceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AlertsUpdateAlertSilence(ctx context.Context, silenceId openapi_types.UUID, params *AlertsUpdateAlertSilenceParams, body AlertsUpdateAlertSilenceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AnalyticsGetDashboardStats request
 	AnalyticsGetDashboardStats(ctx context.Context, params *AnalyticsGetDashboardStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -7212,6 +7602,78 @@ func (c *Client) AlertsDisableAlertRule(ctx context.Context, ruleId openapi_type
 
 func (c *Client) AlertsEnableAlertRule(ctx context.Context, ruleId openapi_types.UUID, params *AlertsEnableAlertRuleParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAlertsEnableAlertRuleRequest(c.Server, ruleId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AlertsListAlertSilences(ctx context.Context, params *AlertsListAlertSilencesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAlertsListAlertSilencesRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AlertsCreateAlertSilenceWithBody(ctx context.Context, params *AlertsCreateAlertSilenceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAlertsCreateAlertSilenceRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AlertsCreateAlertSilence(ctx context.Context, params *AlertsCreateAlertSilenceParams, body AlertsCreateAlertSilenceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAlertsCreateAlertSilenceRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AlertsDeleteAlertSilence(ctx context.Context, silenceId openapi_types.UUID, params *AlertsDeleteAlertSilenceParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAlertsDeleteAlertSilenceRequest(c.Server, silenceId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AlertsUpdateAlertSilenceWithBody(ctx context.Context, silenceId openapi_types.UUID, params *AlertsUpdateAlertSilenceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAlertsUpdateAlertSilenceRequestWithBody(c.Server, silenceId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AlertsUpdateAlertSilence(ctx context.Context, silenceId openapi_types.UUID, params *AlertsUpdateAlertSilenceParams, body AlertsUpdateAlertSilenceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAlertsUpdateAlertSilenceRequest(c.Server, silenceId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -12777,6 +13239,222 @@ func NewAlertsEnableAlertRuleRequest(server string, ruleId openapi_types.UUID, p
 	if err != nil {
 		return nil, err
 	}
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
+// NewAlertsListAlertSilencesRequest generates requests for AlertsListAlertSilences
+func NewAlertsListAlertSilencesRequest(server string, params *AlertsListAlertSilencesParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/alerts/silences")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
+// NewAlertsCreateAlertSilenceRequest calls the generic AlertsCreateAlertSilence builder with application/json body
+func NewAlertsCreateAlertSilenceRequest(server string, params *AlertsCreateAlertSilenceParams, body AlertsCreateAlertSilenceJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAlertsCreateAlertSilenceRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewAlertsCreateAlertSilenceRequestWithBody generates requests for AlertsCreateAlertSilence with any type of body
+func NewAlertsCreateAlertSilenceRequestWithBody(server string, params *AlertsCreateAlertSilenceParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/alerts/silences")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
+// NewAlertsDeleteAlertSilenceRequest generates requests for AlertsDeleteAlertSilence
+func NewAlertsDeleteAlertSilenceRequest(server string, silenceId openapi_types.UUID, params *AlertsDeleteAlertSilenceParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "silence_id", silenceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/alerts/silences/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
+// NewAlertsUpdateAlertSilenceRequest calls the generic AlertsUpdateAlertSilence builder with application/json body
+func NewAlertsUpdateAlertSilenceRequest(server string, silenceId openapi_types.UUID, params *AlertsUpdateAlertSilenceParams, body AlertsUpdateAlertSilenceJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAlertsUpdateAlertSilenceRequestWithBody(server, silenceId, params, "application/json", bodyReader)
+}
+
+// NewAlertsUpdateAlertSilenceRequestWithBody generates requests for AlertsUpdateAlertSilence with any type of body
+func NewAlertsUpdateAlertSilenceRequestWithBody(server string, silenceId openapi_types.UUID, params *AlertsUpdateAlertSilenceParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "silence_id", silenceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/alerts/silences/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	if params != nil {
 
@@ -25480,6 +26158,22 @@ type ClientWithResponsesInterface interface {
 	// AlertsEnableAlertRuleWithResponse request
 	AlertsEnableAlertRuleWithResponse(ctx context.Context, ruleId openapi_types.UUID, params *AlertsEnableAlertRuleParams, reqEditors ...RequestEditorFn) (*AlertsEnableAlertRuleResponse, error)
 
+	// AlertsListAlertSilencesWithResponse request
+	AlertsListAlertSilencesWithResponse(ctx context.Context, params *AlertsListAlertSilencesParams, reqEditors ...RequestEditorFn) (*AlertsListAlertSilencesResponse, error)
+
+	// AlertsCreateAlertSilenceWithBodyWithResponse request with any body
+	AlertsCreateAlertSilenceWithBodyWithResponse(ctx context.Context, params *AlertsCreateAlertSilenceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AlertsCreateAlertSilenceResponse, error)
+
+	AlertsCreateAlertSilenceWithResponse(ctx context.Context, params *AlertsCreateAlertSilenceParams, body AlertsCreateAlertSilenceJSONRequestBody, reqEditors ...RequestEditorFn) (*AlertsCreateAlertSilenceResponse, error)
+
+	// AlertsDeleteAlertSilenceWithResponse request
+	AlertsDeleteAlertSilenceWithResponse(ctx context.Context, silenceId openapi_types.UUID, params *AlertsDeleteAlertSilenceParams, reqEditors ...RequestEditorFn) (*AlertsDeleteAlertSilenceResponse, error)
+
+	// AlertsUpdateAlertSilenceWithBodyWithResponse request with any body
+	AlertsUpdateAlertSilenceWithBodyWithResponse(ctx context.Context, silenceId openapi_types.UUID, params *AlertsUpdateAlertSilenceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AlertsUpdateAlertSilenceResponse, error)
+
+	AlertsUpdateAlertSilenceWithResponse(ctx context.Context, silenceId openapi_types.UUID, params *AlertsUpdateAlertSilenceParams, body AlertsUpdateAlertSilenceJSONRequestBody, reqEditors ...RequestEditorFn) (*AlertsUpdateAlertSilenceResponse, error)
+
 	// AnalyticsGetDashboardStatsWithResponse request
 	AnalyticsGetDashboardStatsWithResponse(ctx context.Context, params *AnalyticsGetDashboardStatsParams, reqEditors ...RequestEditorFn) (*AnalyticsGetDashboardStatsResponse, error)
 
@@ -27160,6 +27854,98 @@ func (r AlertsEnableAlertRuleResponse) StatusCode() int {
 	return 0
 }
 
+type AlertsListAlertSilencesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AlertSilencesPublic
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r AlertsListAlertSilencesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AlertsListAlertSilencesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AlertsCreateAlertSilenceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AlertSilencePublic
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r AlertsCreateAlertSilenceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AlertsCreateAlertSilenceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AlertsDeleteAlertSilenceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *Message
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r AlertsDeleteAlertSilenceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AlertsDeleteAlertSilenceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AlertsUpdateAlertSilenceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AlertSilencePublic
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r AlertsUpdateAlertSilenceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AlertsUpdateAlertSilenceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type AnalyticsGetDashboardStatsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -28703,7 +29489,7 @@ func (r DashboardsUpdateDashboardResponse) StatusCode() int {
 type DashboardsGetAlertSummaryResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
-	JSON200      *map[string]interface{}
+	JSON200      *DashboardAlertSummary
 	JSON422      *HTTPValidationError
 }
 
@@ -28726,7 +29512,7 @@ func (r DashboardsGetAlertSummaryResponse) StatusCode() int {
 type DashboardsGetDashboardAnnotationsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
-	JSON200      *map[string]interface{}
+	JSON200      *DashboardAnnotations
 	JSON422      *HTTPValidationError
 }
 
@@ -28887,7 +29673,7 @@ func (r DashboardsRestoreVersionResponse) StatusCode() int {
 type DashboardsGetWidgetAlertEventsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
-	JSON200      *map[string]interface{}
+	JSON200      *WidgetAlertEvents
 	JSON422      *HTTPValidationError
 }
 
@@ -32277,6 +33063,58 @@ func (c *ClientWithResponses) AlertsEnableAlertRuleWithResponse(ctx context.Cont
 		return nil, err
 	}
 	return ParseAlertsEnableAlertRuleResponse(rsp)
+}
+
+// AlertsListAlertSilencesWithResponse request returning *AlertsListAlertSilencesResponse
+func (c *ClientWithResponses) AlertsListAlertSilencesWithResponse(ctx context.Context, params *AlertsListAlertSilencesParams, reqEditors ...RequestEditorFn) (*AlertsListAlertSilencesResponse, error) {
+	rsp, err := c.AlertsListAlertSilences(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAlertsListAlertSilencesResponse(rsp)
+}
+
+// AlertsCreateAlertSilenceWithBodyWithResponse request with arbitrary body returning *AlertsCreateAlertSilenceResponse
+func (c *ClientWithResponses) AlertsCreateAlertSilenceWithBodyWithResponse(ctx context.Context, params *AlertsCreateAlertSilenceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AlertsCreateAlertSilenceResponse, error) {
+	rsp, err := c.AlertsCreateAlertSilenceWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAlertsCreateAlertSilenceResponse(rsp)
+}
+
+func (c *ClientWithResponses) AlertsCreateAlertSilenceWithResponse(ctx context.Context, params *AlertsCreateAlertSilenceParams, body AlertsCreateAlertSilenceJSONRequestBody, reqEditors ...RequestEditorFn) (*AlertsCreateAlertSilenceResponse, error) {
+	rsp, err := c.AlertsCreateAlertSilence(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAlertsCreateAlertSilenceResponse(rsp)
+}
+
+// AlertsDeleteAlertSilenceWithResponse request returning *AlertsDeleteAlertSilenceResponse
+func (c *ClientWithResponses) AlertsDeleteAlertSilenceWithResponse(ctx context.Context, silenceId openapi_types.UUID, params *AlertsDeleteAlertSilenceParams, reqEditors ...RequestEditorFn) (*AlertsDeleteAlertSilenceResponse, error) {
+	rsp, err := c.AlertsDeleteAlertSilence(ctx, silenceId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAlertsDeleteAlertSilenceResponse(rsp)
+}
+
+// AlertsUpdateAlertSilenceWithBodyWithResponse request with arbitrary body returning *AlertsUpdateAlertSilenceResponse
+func (c *ClientWithResponses) AlertsUpdateAlertSilenceWithBodyWithResponse(ctx context.Context, silenceId openapi_types.UUID, params *AlertsUpdateAlertSilenceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AlertsUpdateAlertSilenceResponse, error) {
+	rsp, err := c.AlertsUpdateAlertSilenceWithBody(ctx, silenceId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAlertsUpdateAlertSilenceResponse(rsp)
+}
+
+func (c *ClientWithResponses) AlertsUpdateAlertSilenceWithResponse(ctx context.Context, silenceId openapi_types.UUID, params *AlertsUpdateAlertSilenceParams, body AlertsUpdateAlertSilenceJSONRequestBody, reqEditors ...RequestEditorFn) (*AlertsUpdateAlertSilenceResponse, error) {
+	rsp, err := c.AlertsUpdateAlertSilence(ctx, silenceId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAlertsUpdateAlertSilenceResponse(rsp)
 }
 
 // AnalyticsGetDashboardStatsWithResponse request returning *AnalyticsGetDashboardStatsResponse
@@ -35896,6 +36734,138 @@ func ParseAlertsEnableAlertRuleResponse(rsp *http.Response) (*AlertsEnableAlertR
 	return response, nil
 }
 
+// ParseAlertsListAlertSilencesResponse parses an HTTP response from a AlertsListAlertSilencesWithResponse call
+func ParseAlertsListAlertSilencesResponse(rsp *http.Response) (*AlertsListAlertSilencesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AlertsListAlertSilencesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AlertSilencesPublic
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAlertsCreateAlertSilenceResponse parses an HTTP response from a AlertsCreateAlertSilenceWithResponse call
+func ParseAlertsCreateAlertSilenceResponse(rsp *http.Response) (*AlertsCreateAlertSilenceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AlertsCreateAlertSilenceResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AlertSilencePublic
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAlertsDeleteAlertSilenceResponse parses an HTTP response from a AlertsDeleteAlertSilenceWithResponse call
+func ParseAlertsDeleteAlertSilenceResponse(rsp *http.Response) (*AlertsDeleteAlertSilenceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AlertsDeleteAlertSilenceResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Message
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAlertsUpdateAlertSilenceResponse parses an HTTP response from a AlertsUpdateAlertSilenceWithResponse call
+func ParseAlertsUpdateAlertSilenceResponse(rsp *http.Response) (*AlertsUpdateAlertSilenceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AlertsUpdateAlertSilenceResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AlertSilencePublic
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseAnalyticsGetDashboardStatsResponse parses an HTTP response from a AnalyticsGetDashboardStatsWithResponse call
 func ParseAnalyticsGetDashboardStatsResponse(rsp *http.Response) (*AnalyticsGetDashboardStatsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -38115,7 +39085,7 @@ func ParseDashboardsGetAlertSummaryResponse(rsp *http.Response) (*DashboardsGetA
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest map[string]interface{}
+		var dest DashboardAlertSummary
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -38148,7 +39118,7 @@ func ParseDashboardsGetDashboardAnnotationsResponse(rsp *http.Response) (*Dashbo
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest map[string]interface{}
+		var dest DashboardAnnotations
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -38379,7 +39349,7 @@ func ParseDashboardsGetWidgetAlertEventsResponse(rsp *http.Response) (*Dashboard
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest map[string]interface{}
+		var dest WidgetAlertEvents
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

@@ -78,6 +78,39 @@ func NewAlertsCmd(getClient func() *client.ClientWithResponses) *cobra.Command {
 	}
 
 	{
+		var params client.AlertsCreateAlertSilenceParams
+		var bodyJSON string
+		var skeleton bool
+		cmd := &cobra.Command{
+			Use:   "create-silence",
+			Short: "Create Alert Silence",
+			Long:  "Create Alert Silence.\n\nRequest body fields:\n  duration_seconds  integer  optional\n  ends_at           string   optional  Open-ended when empty; a recurring window stops here\n  matcher           string   required  one of: rule, location, device_group\n  matcher_id        uuid     required  The rule, location (and everything below it) or device group\n  reason            string   optional\n  recurrence_cron   string   optional  Each fire time, in the tenant's timezone, opens a window\n  starts_at         string   optional  Now when empty\n\nRun with --skeleton to print a starter JSON template you can edit\nand replay via --json-body @body.json.\n",
+			RunE: func(cmd *cobra.Command, args []string) error {
+				if skeleton {
+					fmt.Fprintln(cmd.OutOrStdout(), "{\n  \"duration_seconds\": null,\n  \"ends_at\": null,\n  \"matcher\": \"rule\",\n  \"matcher_id\": \"00000000-0000-0000-0000-000000000000\",\n  \"reason\": null,\n  \"recurrence_cron\": null,\n  \"starts_at\": null\n}")
+					return nil
+				}
+				ctx := cmd.Context()
+				var body client.AlertsCreateAlertSilenceJSONRequestBody
+				if err := bindings.LoadJSONBody(bodyJSON, &body); err != nil {
+					return err
+				}
+				resp, err := getClient().AlertsCreateAlertSilenceWithResponse(ctx, &params, body)
+				if err != nil {
+					return err
+				}
+				return output.RenderResponse(cmd, resp)
+			},
+		}
+		bindings.DefineQueryFlags(cmd, &params)
+		cmd.Flags().StringVar(&bodyJSON, "json-body", "", "Request body as JSON (literal or @file)")
+		cmd.Flags().BoolVar(&skeleton, "skeleton", false, "Print a JSON skeleton of the request body and exit")
+		cmd.MarkFlagsOneRequired("json-body", "skeleton")
+		cmd.MarkFlagsMutuallyExclusive("json-body", "skeleton")
+		root.AddCommand(cmd)
+	}
+
+	{
 		var params client.AlertsDeleteAlertRuleParams
 		cmd := &cobra.Command{
 			Use:   "delete-rule <ruleId>",
@@ -90,6 +123,29 @@ func NewAlertsCmd(getClient func() *client.ClientWithResponses) *cobra.Command {
 					return fmt.Errorf("path arg <ruleId>: %w", err)
 				}
 				resp, err := getClient().AlertsDeleteAlertRuleWithResponse(ctx, _arg0, &params)
+				if err != nil {
+					return err
+				}
+				return output.RenderResponse(cmd, resp)
+			},
+		}
+		bindings.DefineQueryFlags(cmd, &params)
+		root.AddCommand(cmd)
+	}
+
+	{
+		var params client.AlertsDeleteAlertSilenceParams
+		cmd := &cobra.Command{
+			Use:   "delete-silence <silenceId>",
+			Short: "Delete Alert Silence",
+			Args:  cobra.ExactArgs(1),
+			RunE: func(cmd *cobra.Command, args []string) error {
+				ctx := cmd.Context()
+				_arg0, err := uuid.Parse(args[0])
+				if err != nil {
+					return fmt.Errorf("path arg <silenceId>: %w", err)
+				}
+				resp, err := getClient().AlertsDeleteAlertSilenceWithResponse(ctx, _arg0, &params)
 				if err != nil {
 					return err
 				}
@@ -270,6 +326,24 @@ func NewAlertsCmd(getClient func() *client.ClientWithResponses) *cobra.Command {
 	}
 
 	{
+		var params client.AlertsListAlertSilencesParams
+		cmd := &cobra.Command{
+			Use:   "list-silences",
+			Short: "List Alert Silences",
+			RunE: func(cmd *cobra.Command, args []string) error {
+				ctx := cmd.Context()
+				resp, err := getClient().AlertsListAlertSilencesWithResponse(ctx, &params)
+				if err != nil {
+					return err
+				}
+				return output.RenderResponse(cmd, resp)
+			},
+		}
+		bindings.DefineQueryFlags(cmd, &params)
+		root.AddCommand(cmd)
+	}
+
+	{
 		var params client.AlertsPreviewAlertRuleParams
 		var bodyJSON string
 		var skeleton bool
@@ -326,6 +400,44 @@ func NewAlertsCmd(getClient func() *client.ClientWithResponses) *cobra.Command {
 					return err
 				}
 				resp, err := getClient().AlertsUpdateAlertRuleWithResponse(ctx, _arg0, &params, body)
+				if err != nil {
+					return err
+				}
+				return output.RenderResponse(cmd, resp)
+			},
+		}
+		bindings.DefineQueryFlags(cmd, &params)
+		cmd.Flags().StringVar(&bodyJSON, "json-body", "", "Request body as JSON (literal or @file)")
+		cmd.Flags().BoolVar(&skeleton, "skeleton", false, "Print a JSON skeleton of the request body and exit")
+		cmd.MarkFlagsOneRequired("json-body", "skeleton")
+		cmd.MarkFlagsMutuallyExclusive("json-body", "skeleton")
+		root.AddCommand(cmd)
+	}
+
+	{
+		var params client.AlertsUpdateAlertSilenceParams
+		var bodyJSON string
+		var skeleton bool
+		cmd := &cobra.Command{
+			Use:   "update-silence <silenceId>",
+			Short: "Update Alert Silence",
+			Long:  "Update Alert Silence.\n\nRequest body fields:\n  ends_at  string  optional\n  reason   string  optional\n\nRun with --skeleton to print a starter JSON template you can edit\nand replay via --json-body @body.json.\n",
+			Args:  cobra.ExactArgs(1),
+			RunE: func(cmd *cobra.Command, args []string) error {
+				if skeleton {
+					fmt.Fprintln(cmd.OutOrStdout(), "{\n  \"ends_at\": null,\n  \"reason\": null\n}")
+					return nil
+				}
+				ctx := cmd.Context()
+				_arg0, err := uuid.Parse(args[0])
+				if err != nil {
+					return fmt.Errorf("path arg <silenceId>: %w", err)
+				}
+				var body client.AlertsUpdateAlertSilenceJSONRequestBody
+				if err := bindings.LoadJSONBody(bodyJSON, &body); err != nil {
+					return err
+				}
+				resp, err := getClient().AlertsUpdateAlertSilenceWithResponse(ctx, _arg0, &params, body)
 				if err != nil {
 					return err
 				}
