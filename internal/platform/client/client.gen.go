@@ -4304,6 +4304,11 @@ type AnnotationSystemGetVideoFramesParams struct {
 	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
 }
 
+// AnnotationSystemGetVideoFrameImageParams defines parameters for AnnotationSystemGetVideoFrameImage.
+type AnnotationSystemGetVideoFrameImageParams struct {
+	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
+}
+
 // AnnotationSystemMoveMediaToProjectParams defines parameters for AnnotationSystemMoveMediaToProject.
 type AnnotationSystemMoveMediaToProjectParams struct {
 	AccessToken *string `form:"access_token,omitempty" json:"access_token,omitempty"`
@@ -6580,6 +6585,9 @@ type ClientInterface interface {
 	// AnnotationSystemGetVideoFrames request
 	AnnotationSystemGetVideoFrames(ctx context.Context, mediaId openapi_types.UUID, params *AnnotationSystemGetVideoFramesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// AnnotationSystemGetVideoFrameImage request
+	AnnotationSystemGetVideoFrameImage(ctx context.Context, mediaId openapi_types.UUID, frameIndex int, params *AnnotationSystemGetVideoFrameImageParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// AnnotationSystemMoveMediaToProject request
 	AnnotationSystemMoveMediaToProject(ctx context.Context, mediaId openapi_types.UUID, projectId openapi_types.UUID, params *AnnotationSystemMoveMediaToProjectParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -8272,6 +8280,18 @@ func (c *Client) AnnotationSystemGetMediaFile(ctx context.Context, mediaId opena
 
 func (c *Client) AnnotationSystemGetVideoFrames(ctx context.Context, mediaId openapi_types.UUID, params *AnnotationSystemGetVideoFramesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAnnotationSystemGetVideoFramesRequest(c.Server, mediaId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AnnotationSystemGetVideoFrameImage(ctx context.Context, mediaId openapi_types.UUID, frameIndex int, params *AnnotationSystemGetVideoFrameImageParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAnnotationSystemGetVideoFrameImageRequest(c.Server, mediaId, frameIndex, params)
 	if err != nil {
 		return nil, err
 	}
@@ -15105,6 +15125,64 @@ func NewAnnotationSystemGetVideoFramesRequest(server string, mediaId openapi_typ
 	}
 
 	operationPath := fmt.Sprintf("/api/v1/annotation-system/media/%s/frames", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.AccessToken != nil {
+			var cookieParam0 string
+
+			cookieParam0, err = runtime.StyleParamWithOptions("simple", true, "access_token", *params.AccessToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationCookie, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			cookie0 := &http.Cookie{
+				Name:  "access_token",
+				Value: cookieParam0,
+			}
+			req.AddCookie(cookie0)
+		}
+	}
+	return req, nil
+}
+
+// NewAnnotationSystemGetVideoFrameImageRequest generates requests for AnnotationSystemGetVideoFrameImage
+func NewAnnotationSystemGetVideoFrameImageRequest(server string, mediaId openapi_types.UUID, frameIndex int, params *AnnotationSystemGetVideoFrameImageParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "media_id", mediaId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "frame_index", frameIndex, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/annotation-system/media/%s/frames/%s/image", pathParam0, pathParam1)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -27519,6 +27597,9 @@ type ClientWithResponsesInterface interface {
 	// AnnotationSystemGetVideoFramesWithResponse request
 	AnnotationSystemGetVideoFramesWithResponse(ctx context.Context, mediaId openapi_types.UUID, params *AnnotationSystemGetVideoFramesParams, reqEditors ...RequestEditorFn) (*AnnotationSystemGetVideoFramesResponse, error)
 
+	// AnnotationSystemGetVideoFrameImageWithResponse request
+	AnnotationSystemGetVideoFrameImageWithResponse(ctx context.Context, mediaId openapi_types.UUID, frameIndex int, params *AnnotationSystemGetVideoFrameImageParams, reqEditors ...RequestEditorFn) (*AnnotationSystemGetVideoFrameImageResponse, error)
+
 	// AnnotationSystemMoveMediaToProjectWithResponse request
 	AnnotationSystemMoveMediaToProjectWithResponse(ctx context.Context, mediaId openapi_types.UUID, projectId openapi_types.UUID, params *AnnotationSystemMoveMediaToProjectParams, reqEditors ...RequestEditorFn) (*AnnotationSystemMoveMediaToProjectResponse, error)
 
@@ -29682,6 +29763,29 @@ func (r AnnotationSystemGetVideoFramesResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r AnnotationSystemGetVideoFramesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AnnotationSystemGetVideoFrameImageResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *interface{}
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r AnnotationSystemGetVideoFrameImageResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AnnotationSystemGetVideoFrameImageResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -34954,6 +35058,15 @@ func (c *ClientWithResponses) AnnotationSystemGetVideoFramesWithResponse(ctx con
 	return ParseAnnotationSystemGetVideoFramesResponse(rsp)
 }
 
+// AnnotationSystemGetVideoFrameImageWithResponse request returning *AnnotationSystemGetVideoFrameImageResponse
+func (c *ClientWithResponses) AnnotationSystemGetVideoFrameImageWithResponse(ctx context.Context, mediaId openapi_types.UUID, frameIndex int, params *AnnotationSystemGetVideoFrameImageParams, reqEditors ...RequestEditorFn) (*AnnotationSystemGetVideoFrameImageResponse, error) {
+	rsp, err := c.AnnotationSystemGetVideoFrameImage(ctx, mediaId, frameIndex, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAnnotationSystemGetVideoFrameImageResponse(rsp)
+}
+
 // AnnotationSystemMoveMediaToProjectWithResponse request returning *AnnotationSystemMoveMediaToProjectResponse
 func (c *ClientWithResponses) AnnotationSystemMoveMediaToProjectWithResponse(ctx context.Context, mediaId openapi_types.UUID, projectId openapi_types.UUID, params *AnnotationSystemMoveMediaToProjectParams, reqEditors ...RequestEditorFn) (*AnnotationSystemMoveMediaToProjectResponse, error) {
 	rsp, err := c.AnnotationSystemMoveMediaToProject(ctx, mediaId, projectId, params, reqEditors...)
@@ -39220,6 +39333,39 @@ func ParseAnnotationSystemGetVideoFramesResponse(rsp *http.Response) (*Annotatio
 	}
 
 	response := &AnnotationSystemGetVideoFramesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAnnotationSystemGetVideoFrameImageResponse parses an HTTP response from a AnnotationSystemGetVideoFrameImageWithResponse call
+func ParseAnnotationSystemGetVideoFrameImageResponse(rsp *http.Response) (*AnnotationSystemGetVideoFrameImageResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AnnotationSystemGetVideoFrameImageResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}

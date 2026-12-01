@@ -799,6 +799,33 @@ func NewAnnotationSystemCmd(getClient func() *client.ClientWithResponses) *cobra
 	}
 
 	{
+		var params client.AnnotationSystemGetVideoFrameImageParams
+		cmd := &cobra.Command{
+			Use:   "get-video-frame-image <mediaId> <frameIndex>",
+			Short: "Get Video Frame Image",
+			Args:  cobra.ExactArgs(2),
+			RunE: func(cmd *cobra.Command, args []string) error {
+				ctx := cmd.Context()
+				_arg0, err := uuid.Parse(args[0])
+				if err != nil {
+					return fmt.Errorf("path arg <mediaId>: %w", err)
+				}
+				_arg1, err := strconv.Atoi(args[1])
+				if err != nil {
+					return fmt.Errorf("path arg <frameIndex>: %w", err)
+				}
+				resp, err := getClient().AnnotationSystemGetVideoFrameImageWithResponse(ctx, _arg0, _arg1, &params)
+				if err != nil {
+					return err
+				}
+				return output.RenderResponse(cmd, resp)
+			},
+		}
+		bindings.DefineQueryFlags(cmd, &params)
+		root.AddCommand(cmd)
+	}
+
+	{
 		var params client.AnnotationSystemGetVideoFramesParams
 		cmd := &cobra.Command{
 			Use:   "get-video-frames <mediaId>",
