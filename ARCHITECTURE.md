@@ -149,13 +149,14 @@ Current entries (verify against `wire.go` — this is the live policy):
 `dashboard`, `capture`, `incident`, `device`, `ai-config`, `location`,
 `device-group`, `data-source`, `user`, `agent`, `team`, `alert`, `ai-provider`,
 `inspection-profile`, `model`, `ref-sheet`, `otel-endpoint`, `analytics`,
-`organization`, `entity-history`.
+`organization`, `entity-history`, `jetson-nano`, `annotation`, `service-account`,
+`export`.
 
 Two tests enforce the policy:
 
 - `TestAddTo_WiresIntendedGroups` (`wire_test.go`) — asserts the **exact** wired set
-  (the 20 above + the `skill` stub) and nothing else.
-- `TestPublicGroupsCount` — asserts `len(publicGroups) == 20`.
+  (the 24 above + the `skill` stub) and nothing else.
+- `TestPublicGroupsCount` — asserts `len(publicGroups) == 24`.
 
 Adding or removing a group is therefore a deliberate, test-gated edit.
 
