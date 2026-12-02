@@ -130,7 +130,7 @@ group. Set what to detect and the capture behaviour with `ai-config`:
 
 ```bash
 yomiro ai-config create-or-replace "$GROUP_ID" --skeleton > ai-config.json
-# Edit: enabled, text_queries, model_pipeline (none|nanoowl_sam|sam3_lite|golden_state),
+# Edit: enabled, text_queries, model_pipeline (none|sam3_lite|golden_state),
 #       detection_source, thresholds, and the capture_config object (the capture rule).
 
 yomiro ai-config create-or-replace "$GROUP_ID" --json-body '{

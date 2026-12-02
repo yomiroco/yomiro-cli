@@ -639,7 +639,6 @@ func (e ModelFormat) Valid() bool {
 // Defines values for ModelPipeline.
 const (
 	ModelPipelineGoldenState ModelPipeline = "golden_state"
-	ModelPipelineNanoowlSam  ModelPipeline = "nanoowl_sam"
 	ModelPipelineNone        ModelPipeline = "none"
 	ModelPipelineSam3Lite    ModelPipeline = "sam3_lite"
 )
@@ -648,8 +647,6 @@ const (
 func (e ModelPipeline) Valid() bool {
 	switch e {
 	case ModelPipelineGoldenState:
-		return true
-	case ModelPipelineNanoowlSam:
 		return true
 	case ModelPipelineNone:
 		return true
@@ -663,8 +660,6 @@ func (e ModelPipeline) Valid() bool {
 // Defines values for ModelType.
 const (
 	ModelTypeCustom   ModelType = "custom"
-	ModelTypeNanoowl  ModelType = "nanoowl"
-	ModelTypeNanosam  ModelType = "nanosam"
 	ModelTypeSam3Lite ModelType = "sam3_lite"
 	ModelTypeYolo     ModelType = "yolo"
 )
@@ -673,10 +668,6 @@ const (
 func (e ModelType) Valid() bool {
 	switch e {
 	case ModelTypeCustom:
-		return true
-	case ModelTypeNanoowl:
-		return true
-	case ModelTypeNanosam:
 		return true
 	case ModelTypeSam3Lite:
 		return true
@@ -1039,10 +1030,10 @@ type AIModelPublic struct {
 	Id       openapi_types.UUID `json:"id"`
 	IsActive bool               `json:"is_active"`
 
-	// ModelType Model type: nanoowl, nanosam, yolo, custom
+	// ModelType Model type: sam3_lite, yolo, custom
 	ModelType string `json:"model_type"`
 
-	// Name Model name (e.g., 'nanoowl-base')
+	// Name Model name (e.g., 'sam3-lite-base')
 	Name       string             `json:"name"`
 	StorageKey string             `json:"storage_key"`
 	TenantId   openapi_types.UUID `json:"tenant_id"`
