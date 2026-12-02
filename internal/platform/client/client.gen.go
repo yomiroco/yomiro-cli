@@ -816,6 +816,30 @@ func (e SilenceMatcher) Valid() bool {
 	}
 }
 
+// Defines values for SpcConditionRules.
+const (
+	EightOnOneSide         SpcConditionRules = "eight_on_one_side"
+	FourOfFiveBeyond1Sigma SpcConditionRules = "four_of_five_beyond_1_sigma"
+	OneBeyond3Sigma        SpcConditionRules = "one_beyond_3_sigma"
+	TwoOfThreeBeyond2Sigma SpcConditionRules = "two_of_three_beyond_2_sigma"
+)
+
+// Valid indicates whether the value is a known member of the SpcConditionRules enum.
+func (e SpcConditionRules) Valid() bool {
+	switch e {
+	case EightOnOneSide:
+		return true
+	case FourOfFiveBeyond1Sigma:
+		return true
+	case OneBeyond3Sigma:
+		return true
+	case TwoOfThreeBeyond2Sigma:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for StatCardResponseSeverity.
 const (
 	StatCardResponseSeverityAdvisory StatCardResponseSeverity = "advisory"
@@ -2207,7 +2231,9 @@ type ConditionOptions struct {
 	Aggregations    []Option             `json:"aggregations"`
 	DetectionLabels []Option             `json:"detection_labels"`
 	Measures        []Option             `json:"measures"`
+	Sensors         []Option             `json:"sensors"`
 	Sources         []MetricSourceOption `json:"sources"`
+	SpcRules        []Option             `json:"spc_rules"`
 }
 
 // DashboardAlertRule defines model for DashboardAlertRule.
@@ -3539,6 +3565,29 @@ type ServiceAccountPublic struct {
 
 // SilenceMatcher defines model for SilenceMatcher.
 type SilenceMatcher string
+
+// SpcCondition A process sensor against its control limits: the value is how many Western Electric rules it just broke.
+type SpcCondition struct {
+	// BaselineSeconds History the control limits come from
+	BaselineSeconds *int `json:"baseline_seconds,omitempty"`
+
+	// Center Fixed center line; give sigma too
+	Center *float32             `json:"center,omitempty"`
+	Kind   string               `json:"kind"`
+	Rules  *[]SpcConditionRules `json:"rules,omitempty"`
+
+	// SensorId A numeric sensor
+	SensorId openapi_types.UUID `json:"sensor_id"`
+
+	// Sigma Fixed standard deviation; give center too
+	Sigma *float32 `json:"sigma,omitempty"`
+
+	// SubgroupSeconds Readings are averaged per subgroup
+	SubgroupSeconds *int `json:"subgroup_seconds,omitempty"`
+}
+
+// SpcConditionRules defines model for SpcCondition.Rules.
+type SpcConditionRules string
 
 // SqlCondition Advanced: a SELECT returning one numeric “value“. Admins only.
 type SqlCondition struct {
@@ -5707,6 +5756,34 @@ func (t *AlertRuleCreate_Condition) MergeSqlCondition(v SqlCondition) error {
 	return err
 }
 
+// AsSpcCondition returns the union data inside the AlertRuleCreate_Condition as a SpcCondition
+func (t AlertRuleCreate_Condition) AsSpcCondition() (SpcCondition, error) {
+	var body SpcCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSpcCondition overwrites any union data inside the AlertRuleCreate_Condition as the provided SpcCondition
+func (t *AlertRuleCreate_Condition) FromSpcCondition(v SpcCondition) error {
+	v.Kind = "spc"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSpcCondition performs a merge with any union data inside the AlertRuleCreate_Condition, using the provided SpcCondition
+func (t *AlertRuleCreate_Condition) MergeSpcCondition(v SpcCondition) error {
+	v.Kind = "spc"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t AlertRuleCreate_Condition) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"kind"`
@@ -5725,6 +5802,8 @@ func (t AlertRuleCreate_Condition) ValueByDiscriminator() (interface{}, error) {
 		return t.AsDetectionsCondition()
 	case "metric":
 		return t.AsMetricCondition()
+	case "spc":
+		return t.AsSpcCondition()
 	case "sql":
 		return t.AsSqlCondition()
 	default:
@@ -5826,6 +5905,34 @@ func (t *AlertRulePreviewRequest_Condition) MergeSqlCondition(v SqlCondition) er
 	return err
 }
 
+// AsSpcCondition returns the union data inside the AlertRulePreviewRequest_Condition as a SpcCondition
+func (t AlertRulePreviewRequest_Condition) AsSpcCondition() (SpcCondition, error) {
+	var body SpcCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSpcCondition overwrites any union data inside the AlertRulePreviewRequest_Condition as the provided SpcCondition
+func (t *AlertRulePreviewRequest_Condition) FromSpcCondition(v SpcCondition) error {
+	v.Kind = "spc"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSpcCondition performs a merge with any union data inside the AlertRulePreviewRequest_Condition, using the provided SpcCondition
+func (t *AlertRulePreviewRequest_Condition) MergeSpcCondition(v SpcCondition) error {
+	v.Kind = "spc"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t AlertRulePreviewRequest_Condition) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"kind"`
@@ -5844,6 +5951,8 @@ func (t AlertRulePreviewRequest_Condition) ValueByDiscriminator() (interface{}, 
 		return t.AsDetectionsCondition()
 	case "metric":
 		return t.AsMetricCondition()
+	case "spc":
+		return t.AsSpcCondition()
 	case "sql":
 		return t.AsSqlCondition()
 	default:
@@ -5945,6 +6054,34 @@ func (t *AlertRulePublic_Condition) MergeSqlCondition(v SqlCondition) error {
 	return err
 }
 
+// AsSpcCondition returns the union data inside the AlertRulePublic_Condition as a SpcCondition
+func (t AlertRulePublic_Condition) AsSpcCondition() (SpcCondition, error) {
+	var body SpcCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSpcCondition overwrites any union data inside the AlertRulePublic_Condition as the provided SpcCondition
+func (t *AlertRulePublic_Condition) FromSpcCondition(v SpcCondition) error {
+	v.Kind = "spc"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSpcCondition performs a merge with any union data inside the AlertRulePublic_Condition, using the provided SpcCondition
+func (t *AlertRulePublic_Condition) MergeSpcCondition(v SpcCondition) error {
+	v.Kind = "spc"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t AlertRulePublic_Condition) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"kind"`
@@ -5963,6 +6100,8 @@ func (t AlertRulePublic_Condition) ValueByDiscriminator() (interface{}, error) {
 		return t.AsDetectionsCondition()
 	case "metric":
 		return t.AsMetricCondition()
+	case "spc":
+		return t.AsSpcCondition()
 	case "sql":
 		return t.AsSqlCondition()
 	default:
@@ -6064,6 +6203,34 @@ func (t *AlertRuleUpdate_Condition) MergeSqlCondition(v SqlCondition) error {
 	return err
 }
 
+// AsSpcCondition returns the union data inside the AlertRuleUpdate_Condition as a SpcCondition
+func (t AlertRuleUpdate_Condition) AsSpcCondition() (SpcCondition, error) {
+	var body SpcCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSpcCondition overwrites any union data inside the AlertRuleUpdate_Condition as the provided SpcCondition
+func (t *AlertRuleUpdate_Condition) FromSpcCondition(v SpcCondition) error {
+	v.Kind = "spc"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSpcCondition performs a merge with any union data inside the AlertRuleUpdate_Condition, using the provided SpcCondition
+func (t *AlertRuleUpdate_Condition) MergeSpcCondition(v SpcCondition) error {
+	v.Kind = "spc"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t AlertRuleUpdate_Condition) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"kind"`
@@ -6082,6 +6249,8 @@ func (t AlertRuleUpdate_Condition) ValueByDiscriminator() (interface{}, error) {
 		return t.AsDetectionsCondition()
 	case "metric":
 		return t.AsMetricCondition()
+	case "spc":
+		return t.AsSpcCondition()
 	case "sql":
 		return t.AsSqlCondition()
 	default:
@@ -6183,6 +6352,34 @@ func (t *DashboardAlertRule_Condition) MergeSqlCondition(v SqlCondition) error {
 	return err
 }
 
+// AsSpcCondition returns the union data inside the DashboardAlertRule_Condition as a SpcCondition
+func (t DashboardAlertRule_Condition) AsSpcCondition() (SpcCondition, error) {
+	var body SpcCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSpcCondition overwrites any union data inside the DashboardAlertRule_Condition as the provided SpcCondition
+func (t *DashboardAlertRule_Condition) FromSpcCondition(v SpcCondition) error {
+	v.Kind = "spc"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSpcCondition performs a merge with any union data inside the DashboardAlertRule_Condition, using the provided SpcCondition
+func (t *DashboardAlertRule_Condition) MergeSpcCondition(v SpcCondition) error {
+	v.Kind = "spc"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t DashboardAlertRule_Condition) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"kind"`
@@ -6201,6 +6398,8 @@ func (t DashboardAlertRule_Condition) ValueByDiscriminator() (interface{}, error
 		return t.AsDetectionsCondition()
 	case "metric":
 		return t.AsMetricCondition()
+	case "spc":
+		return t.AsSpcCondition()
 	case "sql":
 		return t.AsSqlCondition()
 	default:
