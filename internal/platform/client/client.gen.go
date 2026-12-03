@@ -2676,6 +2676,7 @@ type DevicePublic struct {
 	ModelSyncVersion      *string                 `json:"model_sync_version,omitempty"`
 	Name                  string                  `json:"name"`
 	ParentDeviceId        *openapi_types.UUID     `json:"parent_device_id"`
+	Paused                *bool                   `json:"paused,omitempty"`
 	Status                *string                 `json:"status,omitempty"`
 	Temperature           *float32                `json:"temperature,omitempty"`
 	TenantId              openapi_types.UUID      `json:"tenant_id"`
