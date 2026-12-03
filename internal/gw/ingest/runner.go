@@ -130,7 +130,7 @@ func (r *Runner) Apply(cfg tunnel.IngestConfig) {
 		}
 		ctx, cancel := context.WithCancel(r.base)
 		r.running[m.ID] = cancel
-		go r.supervise(ctx, m, work)
+		go r.supervise(ctx, cancel, m, work)
 	}
 }
 
@@ -147,7 +147,8 @@ func (r *Runner) Active() []string {
 }
 
 // supervise restarts a failed worker after a backoff that doubles up to MaxBackoff.
-func (r *Runner) supervise(ctx context.Context, m tunnel.IngestMapping, work worker) {
+func (r *Runner) supervise(ctx context.Context, cancel context.CancelFunc, m tunnel.IngestMapping, work worker) {
+	defer cancel()
 	backoff := time.Second
 	for {
 		started := time.Now()
